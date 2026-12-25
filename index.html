@@ -10,8 +10,8 @@
       color-scheme: light;
       --ink: #382d3d;
       --muted: #827786;
-      --accent: #c65e79;
-      --accent-dark: #9c3e5a;
+      --accent: #bd526d;
+      --accent-dark: #91354e;
       --paper: #fffaf7;
       --wash: #fff0ef;
       --line: #eadfe2;
@@ -26,9 +26,10 @@
       margin: 0;
       color: var(--ink);
       background:
-        radial-gradient(ellipse at 12% 8%, rgba(255, 211, 217, .58), transparent 34rem),
-        radial-gradient(ellipse at 92% 84%, rgba(225, 215, 255, .48), transparent 32rem),
-        #fffaf8;
+        radial-gradient(ellipse at 9% 9%, rgba(255, 205, 214, .7), transparent 33rem),
+        radial-gradient(ellipse at 90% 22%, rgba(255, 231, 211, .48), transparent 29rem),
+        radial-gradient(ellipse at 84% 92%, rgba(222, 214, 249, .52), transparent 32rem),
+        #fff9f7;
       font-family: "Segoe UI", "Trebuchet MS", sans-serif;
     }
 
@@ -111,9 +112,10 @@
     .editor-card {
       padding: clamp(21px, 3vw, 31px);
       border: 1px solid rgba(234, 223, 226, .9);
+      border-top: 3px solid rgba(189, 82, 109, .72);
       border-radius: 26px;
-      background: rgba(255, 255, 255, .84);
-      box-shadow: 0 15px 48px rgba(89, 49, 67, .07);
+      background: linear-gradient(145deg, rgba(255,255,255,.94), rgba(255,248,247,.88));
+      box-shadow: 0 19px 55px rgba(89, 49, 67, .1);
       backdrop-filter: blur(12px);
     }
 
@@ -158,6 +160,12 @@
     }
 
     .file-input { padding: 9px 11px; }
+    .song-range { align-items: end; }
+    .time-field { min-width: 0; }
+    .time-entry { display: flex; align-items: center; gap: 7px; }
+    .time-entry input { min-width: 0; }
+    .time-entry .button { min-height: 43px; padding: 0 11px; font-size: .76rem; white-space: nowrap; }
+    .audio-controls { width: 100%; margin-top: 11px; border-radius: 13px; }
     .form-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 21px; }
 
     .button {
@@ -181,6 +189,8 @@
     }
     .button-primary:hover { box-shadow: 0 12px 25px rgba(179, 79, 112, .3); }
     .button-secondary { border: 1px solid var(--line); color: var(--ink); background: white; }
+    .button-secondary:hover { border-color: #d7a2ad; background: #fff8f8; }
+    :focus-visible { outline: 3px solid rgba(189, 82, 109, .34); outline-offset: 3px; }
     .status { min-height: 1.25em; margin: 12px 0 0; color: var(--accent-dark); font-size: .82rem; }
 
     .preview-wrap { position: sticky; top: 18px; padding-top: 20px; }
@@ -373,6 +383,7 @@
     .reader-heading p { margin: 10px 0 0; color: var(--muted); }
     .reader-controls { margin-top: 18px; text-align: center; }
     .reader-controls .button { min-height: 45px; }
+    .reader-song-note { max-width: 400px; margin: 9px auto 0; }
     .footer-note {
       margin: 34px auto 0;
       color: var(--muted);
@@ -439,6 +450,8 @@
       .top-note { display: none; }
       main { margin-top: 7px; }
       .field-row { grid-template-columns: 1fr; gap: 0; }
+      .song-range { gap: 2px; }
+      .time-entry .button { padding: 0 9px; }
       .scene { min-height: 420px; padding: 18px; border-radius: 24px; }
       .envelope { min-height: 290px; }
       .letter { inset: 13px 11px 41px; padding: 21px 17px; }
@@ -461,11 +474,11 @@
   <main>
     <section id="editor-view" class="editor-layout">
       <div class="intro">
-        <p class="eyebrow">Kirim sesuatu yang berarti</p>
-        <h1>Kata-katamu, jadi kenangan.</h1>
-        <p class="intro-copy">Tulis pesanmu, pilih suasananya, tambahkan lagu favorit, lalu kirim satu tautan yang menyimpan semuanya.</p>
+        <p class="eyebrow">Mulai dari ketulusan</p>
+        <h1>Maaf yang tulus, disampaikan dengan hati.</h1>
+        <p class="intro-copy">Rangkai kata yang mengakui kesalahan, menghargai perasaannya, dan memberi ruang untuk memilih. Tambahkan lagu yang mengiringi kata-katamu.</p>
         <div class="editor-card">
-          <h2>Racik kartu ucapanmu</h2>
+          <h2>Surat permintaan maaf</h2>
           <form id="card-form">
             <div class="field-row">
               <div class="field">
@@ -479,11 +492,12 @@
             </div>
             <div class="field">
               <label for="title">Judul kartu</label>
-              <input id="title" name="title" maxlength="90" value="Ada pesan kecil untukmu">
+              <input id="title" name="title" maxlength="90" value="Maaf, ada yang ingin kusampaikan">
             </div>
             <div class="field">
               <label for="message">Isi ucapanmu</label>
-              <textarea id="message" name="message" maxlength="4000" placeholder="Tuliskan semua yang ingin kamu sampaikan..."></textarea>
+              <textarea id="message" name="message" maxlength="4000" placeholder="Akui kesalahanmu dengan jujur, sampaikan bahwa kamu memahami dampaknya, lalu beri ruang untuk perasaannya..."></textarea>
+              <p class="helper">Tulis dari sudut pandangmu. Permintaan maaf yang tulus tidak menuntut penerima untuk segera memaafkan.</p>
             </div>
             <div class="field">
               <label for="theme">Suasana kartu</label>
@@ -497,12 +511,33 @@
             <div class="field">
               <label for="song-url">Lagu kustom (opsional)</label>
               <input id="song-url" name="song-url" type="url" inputmode="url" placeholder="https://.../lagu.mp3">
-              <p class="helper">Masukkan tautan langsung ke file audio publik, atau pilih file kecil di bawah.</p>
+              <p class="helper">Masukkan tautan langsung ke file audio publik, atau pilih lagu dari perangkatmu di bawah.</p>
             </div>
             <div class="field">
               <label for="song-file">Atau sertakan file lagu</label>
               <input id="song-file" class="file-input" name="song-file" type="file" accept="audio/*">
-              <p class="helper">File disimpan di dalam tautan kartu (maksimal 400 KB), bukan diunggah ke server.</p>
+              <p class="helper">Tidak ada batas ukuran dari aplikasi. Lagu yang disertakan akan membuat tautan lebih panjang; gunakan URL audio publik untuk lagu berukuran besar agar lebih mudah dibagikan.</p>
+            </div>
+            <audio id="audio-player" class="audio-controls hidden" controls preload="metadata" aria-label="Pratinjau lagu"></audio>
+            <div class="field">
+              <span class="field-label">Bagian lagu yang diputar</span>
+              <p class="helper">Atur rentang dalam detik, atau geser pemutar lagu lalu tandai posisinya.</p>
+              <div class="field-row song-range">
+                <div class="time-field">
+                  <label for="song-start">Mulai dari (detik)</label>
+                  <div class="time-entry">
+                    <input id="song-start" name="song-start" type="number" min="0" step="0.1" value="0">
+                    <button class="button button-secondary" id="mark-start" type="button">Ambil posisi</button>
+                  </div>
+                </div>
+                <div class="time-field">
+                  <label for="song-end">Berhenti di (detik)</label>
+                  <div class="time-entry">
+                    <input id="song-end" name="song-end" type="number" min="0" step="0.1" placeholder="Akhir lagu">
+                    <button class="button button-secondary" id="mark-end" type="button">Ambil posisi</button>
+                  </div>
+                </div>
+              </div>
             </div>
             <div class="form-actions">
               <button class="button button-primary" type="submit">💌 Buat tautan ucapan</button>
@@ -520,7 +555,7 @@
             <div class="envelope-back"></div>
             <article class="letter">
               <p class="letter-kicker">sebuah pesan untukmu</p>
-              <h2 id="preview-title">Ada pesan kecil untukmu</h2>
+              <h2 id="preview-title">Maaf, ada yang ingin kusampaikan</h2>
               <p id="preview-message" class="letter-message">Tuliskan ucapanmu di formulir. Pesanmu akan muncul di sini.</p>
               <p id="preview-from" class="letter-from"></p>
             </article>
@@ -538,9 +573,9 @@
 
     <section id="reader-view" class="reader-shell hidden" aria-live="polite">
       <div class="reader-heading">
-        <p class="eyebrow">Satu pesan khusus</p>
-        <h1 id="reader-heading">Ada yang ingin menyampaikan sesuatu.</h1>
-        <p>Luangkan waktu sebentar, kartu ini dibuat khusus untukmu.</p>
+        <p class="eyebrow">Sebuah pesan dari hati</p>
+        <h1 id="reader-heading">Aku ingin meminta maaf dengan tulus.</h1>
+        <p>Kamu tak perlu menjawab sekarang. Baca saat kamu siap.</p>
       </div>
       <div id="reader-scene" class="scene" data-theme="rose">
         <div class="envelope" id="reader-envelope">
@@ -559,12 +594,12 @@
       </div>
       <div class="reader-controls">
         <button class="button button-secondary" id="reader-music" type="button">♫ Putar lagu</button>
+        <p id="reader-song-note" class="helper reader-song-note hidden"></p>
       </div>
-      <p class="footer-note">Dikirim dengan hangat, diterima dengan senyum. ✦</p>
+      <p class="footer-note">Aku tak meminta kamu cepat memaafkan. Aku ingin kamu tahu bahwa aku sungguh menyesal. ✦</p>
     </section>
   </main>
 
-  <audio id="audio-player" preload="none"></audio>
   <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 
   <script>
@@ -572,15 +607,19 @@
       "use strict";
 
       var themes = ["rose", "lavender", "sage", "sunshine"];
-      var maxAudioBytes = 400 * 1024;
       var form = document.getElementById("card-form");
       var editorView = document.getElementById("editor-view");
       var readerView = document.getElementById("reader-view");
       var audioPlayer = document.getElementById("audio-player");
       var toast = document.getElementById("toast");
       var audioData = "";
+      var audioFileReading = false;
+      var audioStartAt = 0;
+      var audioEndAt = null;
+      var pendingAudioSeek = false;
       var toastTimer;
       var readerAutoTimer;
+      var audioAutoTimer;
 
       function showToast(message) {
         toast.textContent = message;
@@ -592,7 +631,9 @@
       function encodeCard(card) {
         var bytes = new TextEncoder().encode(JSON.stringify(card));
         var binary = "";
-        for (var i = 0; i < bytes.length; i += 1) binary += String.fromCharCode(bytes[i]);
+        for (var i = 0; i < bytes.length; i += 0x8000) {
+          binary += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+        }
         return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
       }
 
@@ -605,27 +646,78 @@
         return JSON.parse(new TextDecoder().decode(bytes));
       }
 
-      function setAudio(source) {
+      function setAudio(source, showControls) {
         audioPlayer.pause();
         audioPlayer.removeAttribute("src");
         audioPlayer.load();
+        pendingAudioSeek = Boolean(source);
+        audioPlayer.classList.toggle("hidden", !source || !showControls);
         if (source) audioPlayer.src = source;
       }
 
-      function playAudio() {
-        if (!audioPlayer.src) {
-          showToast("Tambahkan tautan lagu atau file audio untuk mendengarkan musik.");
+      function setAudioRange(startAt, endAt) {
+        audioStartAt = startAt;
+        audioEndAt = endAt;
+      }
+
+      function updateAudioRangeFromFields() {
+        var startValue = document.getElementById("song-start").value;
+        var endValue = document.getElementById("song-end").value;
+        var startAt = startValue === "" ? 0 : Number(startValue);
+        var endAt = endValue === "" ? null : Number(endValue);
+        if (Number.isFinite(startAt) && startAt >= 0) audioStartAt = startAt;
+        audioEndAt = endAt === null || (Number.isFinite(endAt) && endAt >= 0) ? endAt : null;
+      }
+
+      function seekToAudioStart() {
+        if (!audioPlayer.src || audioPlayer.readyState < 1) {
+          pendingAudioSeek = true;
           return;
+        }
+        var startAt = audioStartAt;
+        if (Number.isFinite(audioPlayer.duration)) {
+          startAt = Math.min(startAt, Math.max(0, audioPlayer.duration - 0.05));
+        }
+        audioPlayer.currentTime = startAt;
+        pendingAudioSeek = false;
+      }
+
+      function playAudio(automatic) {
+        if (!audioPlayer.src) {
+          if (!automatic) showToast("Tambahkan tautan lagu atau file audio untuk mendengarkan musik.");
+          return;
+        }
+        if (!automatic && !audioPlayer.paused) {
+          audioPlayer.pause();
+          return;
+        }
+        if (audioPlayer.ended || audioPlayer.currentTime < audioStartAt ||
+            (audioEndAt !== null && audioPlayer.currentTime >= audioEndAt)) {
+          seekToAudioStart();
         }
         var result = audioPlayer.play();
         if (result && typeof result.catch === "function") {
-          result.catch(function () { showToast("Lagu tidak dapat diputar. Periksa tautan audio atau coba file MP3 langsung."); });
+          result.catch(function (error) {
+            if (automatic && error.name === "NotAllowedError") {
+              document.getElementById("reader-music").textContent = "♫ Ketuk untuk memutar";
+              showToast("Browser memblokir putar otomatis. Ketuk tombol lagu untuk mulai memutarnya.");
+              return;
+            }
+            showToast("Lagu tidak dapat diputar. Periksa tautan audio atau coba file audio yang berbeda.");
+          });
         }
+      }
+
+      function formatTime(seconds) {
+        var wholeSeconds = Math.floor(seconds);
+        var minutes = Math.floor(wholeSeconds / 60);
+        var remainingSeconds = wholeSeconds % 60;
+        return String(minutes).padStart(2, "0") + ":" + String(remainingSeconds).padStart(2, "0");
       }
 
       function fillPreview() {
         document.getElementById("preview-title").textContent =
-          document.getElementById("title").value.trim() || "Ada pesan kecil untukmu";
+          document.getElementById("title").value.trim() || "Maaf, ada yang ingin kusampaikan";
         document.getElementById("preview-message").textContent =
           document.getElementById("message").value.trim() || "Tuliskan ucapanmu di formulir. Pesanmu akan muncul di sini.";
         var to = document.getElementById("to").value.trim();
@@ -665,7 +757,10 @@
           typeof card.title === "string" && typeof card.message === "string" &&
           typeof card.to === "string" && typeof card.from === "string" &&
           themes.indexOf(card.theme) !== -1 &&
-          (typeof card.song === "string" || card.song === "");
+          (typeof card.song === "string" || card.song === "") &&
+          (card.songStart === undefined || (Number.isFinite(card.songStart) && card.songStart >= 0)) &&
+          (card.songEnd === undefined || card.songEnd === null ||
+            (Number.isFinite(card.songEnd) && card.songEnd > (card.songStart || 0)));
       }
 
       function showReader(card) {
@@ -677,13 +772,26 @@
         document.getElementById("reader-from").textContent = card.from ? "Dengan hangat, " + card.from : "";
         document.querySelector("#reader-scene .letter-kicker").textContent = card.to ? "sebuah pesan untuk " + card.to : "sebuah pesan untukmu";
         document.getElementById("reader-scene").dataset.theme = card.theme;
-        setAudio(card.song);
+        var songStart = typeof card.songStart === "number" ? card.songStart : 0;
+        var songEnd = typeof card.songEnd === "number" ? card.songEnd : null;
+        setAudioRange(songStart, songEnd);
+        setAudio(card.song, false);
+        var songNote = document.getElementById("reader-song-note");
+        songNote.classList.toggle("hidden", !card.song);
+        if (card.song) {
+          songNote.textContent = songEnd === null
+            ? "Lagu dimulai dari " + formatTime(songStart) + "."
+            : "Potongan lagu " + formatTime(songStart) + "–" + formatTime(songEnd) + ".";
+        }
         document.title = card.to ? "Untuk " + card.to + " — Kartu Ucapan" : "Kartu Ucapan";
         readerAutoTimer = window.setTimeout(function () {
           var envelope = document.getElementById("reader-envelope");
           var openButton = document.getElementById("reader-open");
           if (!envelope.classList.contains("is-open")) setOpen(envelope, openButton, true);
         }, 650);
+        if (card.song) {
+          audioAutoTimer = window.setTimeout(function () { playAudio(true); }, 1000);
+        }
       }
 
       document.querySelectorAll("#to, #from, #title, #message, #theme").forEach(function (field) {
@@ -692,35 +800,80 @@
       });
 
       document.getElementById("song-url").addEventListener("input", function () {
-        if (!document.getElementById("song-file").files.length) setAudio(this.value.trim());
+        audioData = "";
+        document.getElementById("song-file").value = "";
+        setAudio(this.value.trim(), true);
       });
 
       document.getElementById("song-file").addEventListener("change", function () {
         var file = this.files && this.files[0];
         audioData = "";
-        if (!file) return;
+        if (!file) {
+          setAudio(document.getElementById("song-url").value.trim(), true);
+          return;
+        }
         if (!file.type || file.type.indexOf("audio/") !== 0) {
           this.value = "";
           showToast("Pilih file audio yang didukung browser.");
           return;
         }
-        if (file.size > maxAudioBytes) {
-          this.value = "";
-          showToast("File terlalu besar untuk ditaruh di tautan. Gunakan tautan audio publik atau file maksimal 400 KB.");
-          return;
-        }
+        audioFileReading = true;
+        document.getElementById("form-status").textContent = "Sedang membaca file lagu...";
+        document.getElementById("song-url").value = "";
         var reader = new FileReader();
         reader.onload = function () {
+          audioFileReading = false;
           if (typeof reader.result !== "string") {
             showToast("File audio tidak berhasil dibaca.");
             return;
           }
           audioData = reader.result;
-          setAudio(audioData);
-          document.getElementById("song-url").value = "";
+          document.getElementById("form-status").textContent = "";
+          setAudio(audioData, true);
         };
-        reader.onerror = function () { showToast("File audio tidak berhasil dibaca."); };
+        reader.onerror = function () {
+          audioFileReading = false;
+          document.getElementById("form-status").textContent = "File audio tidak berhasil dibaca.";
+          showToast("File audio tidak berhasil dibaca.");
+        };
         reader.readAsDataURL(file);
+      });
+
+      document.getElementById("song-start").addEventListener("input", updateAudioRangeFromFields);
+      document.getElementById("song-end").addEventListener("input", updateAudioRangeFromFields);
+      document.getElementById("mark-start").addEventListener("click", function () {
+        if (!audioPlayer.src || audioPlayer.readyState < 1) {
+          showToast("Pilih lagu dan tunggu sampai pemutar siap terlebih dahulu.");
+          return;
+        }
+        document.getElementById("song-start").value = audioPlayer.currentTime.toFixed(1);
+        updateAudioRangeFromFields();
+      });
+      document.getElementById("mark-end").addEventListener("click", function () {
+        if (!audioPlayer.src || audioPlayer.readyState < 1) {
+          showToast("Pilih lagu dan tunggu sampai pemutar siap terlebih dahulu.");
+          return;
+        }
+        document.getElementById("song-end").value = audioPlayer.currentTime.toFixed(1);
+        updateAudioRangeFromFields();
+      });
+
+      audioPlayer.addEventListener("loadedmetadata", function () {
+        if (pendingAudioSeek) seekToAudioStart();
+      });
+      audioPlayer.addEventListener("timeupdate", function () {
+        if (audioEndAt !== null && audioPlayer.currentTime >= audioEndAt) {
+          audioPlayer.pause();
+          seekToAudioStart();
+        }
+      });
+      audioPlayer.addEventListener("play", function () {
+        document.getElementById("preview-music").textContent = "♫ Hentikan lagu";
+        document.getElementById("reader-music").textContent = "♫ Hentikan lagu";
+      });
+      audioPlayer.addEventListener("pause", function () {
+        document.getElementById("preview-music").textContent = "♫ Dengarkan lagu";
+        document.getElementById("reader-music").textContent = "♫ Putar lagu";
       });
 
       form.addEventListener("submit", function (event) {
@@ -729,6 +882,17 @@
         if (!message) {
           document.getElementById("form-status").textContent = "Tulis isi ucapan terlebih dahulu.";
           document.getElementById("message").focus();
+          return;
+        }
+        if (audioFileReading) {
+          document.getElementById("form-status").textContent = "Tunggu sampai file lagu selesai dibaca.";
+          return;
+        }
+        updateAudioRangeFromFields();
+        if (!Number.isFinite(audioStartAt) || audioStartAt < 0 ||
+            (audioEndAt !== null && (!Number.isFinite(audioEndAt) || audioEndAt <= audioStartAt))) {
+          document.getElementById("form-status").textContent = "Waktu berhenti harus lebih besar daripada waktu mulai.";
+          document.getElementById("song-end").focus();
           return;
         }
         var song = audioData || document.getElementById("song-url").value.trim();
@@ -746,10 +910,12 @@
           version: 1,
           to: document.getElementById("to").value.trim(),
           from: document.getElementById("from").value.trim(),
-          title: document.getElementById("title").value.trim() || "Ada pesan kecil untukmu",
+          title: document.getElementById("title").value.trim() || "Maaf, ada yang ingin kusampaikan",
           message: message,
           theme: document.getElementById("theme").value,
-          song: song
+          song: song,
+          songStart: audioStartAt,
+          songEnd: audioEndAt
         };
         var shareUrl = window.location.href.split("#")[0] + "#kartu=" + encodeCard(card);
         document.getElementById("form-status").textContent = "";
@@ -768,7 +934,9 @@
       document.getElementById("reset-button").addEventListener("click", function () {
         form.reset();
         audioData = "";
-        setAudio("");
+        audioFileReading = false;
+        setAudioRange(0, null);
+        setAudio("", false);
         document.getElementById("form-status").textContent = "";
         fillPreview();
         setOpen(document.getElementById("preview-envelope"), document.getElementById("preview-open"), false);
@@ -783,8 +951,11 @@
         var envelope = document.getElementById("reader-envelope");
         setOpen(envelope, this, !envelope.classList.contains("is-open"));
       });
-      document.getElementById("preview-music").addEventListener("click", playAudio);
-      document.getElementById("reader-music").addEventListener("click", playAudio);
+      document.getElementById("preview-music").addEventListener("click", function () { playAudio(false); });
+      document.getElementById("reader-music").addEventListener("click", function () {
+        window.clearTimeout(audioAutoTimer);
+        playAudio(false);
+      });
 
       var match = window.location.hash.match(/^#kartu=([A-Za-z0-9_-]+)$/);
       if (match) {
