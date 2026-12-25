@@ -1,10 +1,11 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
+<!DOCTYPE html><html lang="id"><head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#fff8f4">
   <title>Kartu Ucapan</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&amp;family=Lora:wght@400;500;600&amp;family=Nunito+Sans:opsz,wght@6..12,400..800&amp;display=swap" rel="stylesheet">
   <style>
     :root {
       color-scheme: light;
@@ -30,7 +31,7 @@
         radial-gradient(ellipse at 90% 22%, rgba(255, 231, 211, .48), transparent 29rem),
         radial-gradient(ellipse at 84% 92%, rgba(222, 214, 249, .52), transparent 32rem),
         #fff9f7;
-      font-family: "Segoe UI", "Trebuchet MS", sans-serif;
+      font-family: "Nunito Sans", "Segoe UI", sans-serif;
     }
 
     button, input, textarea, select { font: inherit; }
@@ -94,7 +95,7 @@
     h1 {
       max-width: 520px;
       margin: 0;
-      font-family: Georgia, "Times New Roman", serif;
+      font-family: "Cormorant Garamond", Georgia, "Times New Roman", serif;
       font-size: clamp(2.55rem, 5vw, 4.65rem);
       font-weight: 500;
       letter-spacing: -.055em;
@@ -338,7 +339,7 @@
 
     .letter h2 {
       margin: 0 0 14px;
-      font-family: Georgia, "Times New Roman", serif;
+      font-family: "Cormorant Garamond", Georgia, "Times New Roman", serif;
       font-size: 1.65rem;
       font-weight: 500;
     }
@@ -346,8 +347,8 @@
     .letter-message {
       margin: 0;
       color: #554b53;
-      font-family: Georgia, "Times New Roman", serif;
-      font-size: 1rem;
+      font-family: "Lora", Georgia, "Times New Roman", serif;
+      font-size: 1.04rem;
       line-height: 1.75;
       white-space: pre-wrap;
       overflow-wrap: anywhere;
@@ -455,8 +456,15 @@
     }
     .letter-page-nav button:disabled { opacity: .35; cursor: default; }
     .letter-page-content { transform-origin: center; }
-    .letter-page-content.turn-forward { animation: page-turn-forward .42s ease both; }
-    .letter-page-content.turn-back { animation: page-turn-back .42s ease both; }
+    .letter-page-content.turn-forward { animation: page-turn-forward .58s cubic-bezier(.2,.72,.24,1) both; }
+    .letter-page-content.turn-back { animation: page-turn-back .58s cubic-bezier(.2,.72,.24,1) both; }
+    .letter-message.is-typing::after {
+      content: "▏";
+      display: inline-block;
+      margin-left: 2px;
+      color: var(--card-accent);
+      animation: ink-caret .7s steps(2) infinite;
+    }
     .reader-shell .letter.continuation .letter-title { display: none; }
     .reader-shell .letter-message { overflow-wrap: anywhere; }
     .reader-shell .open-button { bottom: 0; }
@@ -514,13 +522,14 @@
       100% { opacity: 1; transform: translateY(-18px) rotateX(0) scale(1); }
     }
     @keyframes page-turn-forward {
-      from { opacity: .45; transform: perspective(700px) rotateY(-12deg) translateX(10px); }
-      to { opacity: 1; transform: perspective(700px) rotateY(0) translateX(0); }
+      from { opacity: .5; filter: drop-shadow(8px 8px 5px rgba(80,50,60,.18)); transform: perspective(900px) rotateY(-20deg) translateX(18px); }
+      to { opacity: 1; filter: drop-shadow(0 0 0 transparent); transform: perspective(900px) rotateY(0) translateX(0); }
     }
     @keyframes page-turn-back {
-      from { opacity: .45; transform: perspective(700px) rotateY(12deg) translateX(-10px); }
-      to { opacity: 1; transform: perspective(700px) rotateY(0) translateX(0); }
+      from { opacity: .5; filter: drop-shadow(-8px 8px 5px rgba(80,50,60,.18)); transform: perspective(900px) rotateY(20deg) translateX(-18px); }
+      to { opacity: 1; filter: drop-shadow(0 0 0 transparent); transform: perspective(900px) rotateY(0) translateX(0); }
     }
+    @keyframes ink-caret { 50% { opacity: 0; } }
     @keyframes burst {
       from { opacity: 1; transform: translate(-50%, -50%) rotate(0) scale(.4); }
       to { opacity: 0; transform: translate(var(--x), var(--y)) rotate(var(--turn)) scale(1.15); }
@@ -609,9 +618,9 @@
             <div class="field">
               <label for="song-file">Atau sertakan file lagu</label>
               <input id="song-file" class="file-input" name="song-file" type="file" accept="audio/*">
-              <p class="helper">Tidak ada batas ukuran dari aplikasi. Lagu yang disertakan akan membuat tautan lebih panjang; gunakan URL audio publik untuk lagu berukuran besar agar lebih mudah dibagikan.</p>
+              <p class="helper">Tautan kartu dikompresi. Lagu yang disertakan tetap menambah panjang tautan; URL audio publik lebih praktis untuk lagu besar.</p>
             </div>
-            <audio id="audio-player" class="audio-controls hidden" controls preload="metadata" aria-label="Pratinjau lagu"></audio>
+            <audio id="audio-player" class="audio-controls hidden" controls="" preload="metadata" aria-label="Pratinjau lagu"></audio>
             <div class="field">
               <span class="field-label">Bagian lagu yang diputar</span>
                 <p class="helper">Geser kedua penanda untuk memilih bagian lagu, seperti memilih cuplikan musik.</p>
@@ -623,21 +632,21 @@
                   <div class="range-slider" id="song-range-slider">
                     <div class="range-track" aria-hidden="true"></div>
                     <div class="range-selected" id="song-range-selected" aria-hidden="true"></div>
-                    <input id="song-start" name="song-start" type="range" min="0" max="0" step="0.1" value="0" aria-label="Awal potongan lagu" disabled>
-                    <input id="song-end" name="song-end" type="range" min="0" max="0" step="0.1" value="0" aria-label="Akhir potongan lagu" disabled>
+                    <input id="song-start" name="song-start" type="range" min="0" max="0" step="0.1" value="0" aria-label="Awal potongan lagu" disabled="">
+                    <input id="song-end" name="song-end" type="range" min="0" max="0" step="0.1" value="0" aria-label="Akhir potongan lagu" disabled="">
                   </div>
                   <p id="song-range-help" class="helper">Tambahkan lagu untuk mengatur cuplikannya.</p>
                 </div>
               </div>
-            </div>
+            </form></div>
             <div class="form-actions">
               <button class="button button-primary" type="submit">💌 Buat tautan ucapan</button>
               <button class="button button-secondary" id="reset-button" type="button">Mulai ulang</button>
             </div>
             <p id="form-status" class="status" role="status" aria-live="polite"></p>
-          </form>
+          
         </div>
-      </div>
+      
 
       <div class="preview-wrap">
         <p class="preview-label">Pratinjau kartumu</p>
@@ -675,10 +684,10 @@
             <p class="letter-kicker">sebuah pesan untukmu</p>
             <div class="letter-page-content" id="reader-page-content">
               <h2 id="reader-title" class="letter-title"></h2>
-              <p id="reader-message" class="letter-message"></p>
+              <p id="reader-message" class="letter-message" aria-live="off"></p>
               <p id="reader-from" class="letter-from"></p>
             </div>
-            <nav id="reader-page-nav" class="letter-page-nav" aria-label="Halaman surat" hidden>
+            <nav id="reader-page-nav" class="letter-page-nav" aria-label="Halaman surat" hidden="">
               <button id="reader-page-prev" type="button">← Sebelumnya</button>
               <span id="reader-page-count" aria-live="polite">1 / 1</span>
               <button id="reader-page-next" type="button">Berikutnya →</button>
@@ -725,6 +734,8 @@
       var readerPages = [];
       var readerPageIndex = 0;
       var readerResizeTimer;
+      var pageTypingTimer;
+      var pageTypingToken = 0;
 
       function showToast(message) {
         toast.textContent = message;
@@ -733,8 +744,7 @@
         toastTimer = window.setTimeout(function () { toast.classList.add("hidden"); }, 5200);
       }
 
-      function encodeCard(card) {
-        var bytes = new TextEncoder().encode(JSON.stringify(card));
+      function bytesToBase64Url(bytes) {
         var binary = "";
         for (var i = 0; i < bytes.length; i += 0x8000) {
           binary += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
@@ -742,13 +752,55 @@
         return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
       }
 
-      function decodeCard(encoded) {
+      function base64UrlToBytes(encoded) {
         var base64 = encoded.replace(/-/g, "+").replace(/_/g, "/");
         while (base64.length % 4) base64 += "=";
         var binary = atob(base64);
         var bytes = new Uint8Array(binary.length);
         for (var i = 0; i < binary.length; i += 1) bytes[i] = binary.charCodeAt(i);
-        return JSON.parse(new TextDecoder().decode(bytes));
+        return bytes;
+      }
+
+      function parseCardBytes(bytes) {
+        var payload = JSON.parse(new TextDecoder().decode(bytes));
+        if (!Array.isArray(payload)) return payload;
+        if (payload.length !== 8) throw new Error("Invalid compact card data.");
+        return {
+          version: 1,
+          to: payload[0],
+          from: payload[1],
+          title: payload[2],
+          message: payload[3],
+          theme: payload[4],
+          song: payload[5],
+          songStart: payload[6],
+          songEnd: payload[7]
+        };
+      }
+
+      async function encodeCard(card) {
+        var compactCard = [card.to, card.from, card.title, card.message, card.theme, card.song, card.songStart, card.songEnd];
+        var bytes = new TextEncoder().encode(JSON.stringify(compactCard));
+        if ("CompressionStream" in window) {
+          var compressed = new Blob([bytes]).stream().pipeThrough(new CompressionStream("gzip"));
+          var compressedBytes = new Uint8Array(await new Response(compressed).arrayBuffer());
+          return "g" + bytesToBase64Url(compressedBytes);
+        }
+        return "j" + bytesToBase64Url(bytes);
+      }
+
+      async function decodeCard(encoded) {
+        var marker = encoded.charAt(0);
+        var hasMarker = marker === "g" || marker === "j";
+        var bytes = base64UrlToBytes(hasMarker ? encoded.slice(1) : encoded);
+        if (marker === "g") {
+          if (!("DecompressionStream" in window)) {
+            throw new Error("Compressed card links are not supported by this browser.");
+          }
+          var decompressed = new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"));
+          bytes = new Uint8Array(await new Response(decompressed).arrayBuffer());
+        }
+        return parseCardBytes(bytes);
       }
 
       function setAudio(source, showControls) {
@@ -910,11 +962,48 @@
         document.getElementById("preview-scene").dataset.theme = document.getElementById("theme").value;
       }
 
+      function stopReaderPageTyping() {
+        window.clearTimeout(pageTypingTimer);
+        pageTypingToken += 1;
+        document.getElementById("reader-message").classList.remove("is-typing");
+      }
+
+      function typeReaderPage(delay) {
+        stopReaderPageTyping();
+        var message = document.getElementById("reader-message");
+        var text = readerPages[readerPageIndex] || "";
+        var token = pageTypingToken;
+        if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+          message.textContent = text;
+          return;
+        }
+        var characters = Array.from(text);
+        var characterIndex = 0;
+        message.textContent = "";
+        message.classList.add("is-typing");
+        function writeNextCharacter() {
+          if (token !== pageTypingToken) return;
+          if (characterIndex >= characters.length) {
+            message.classList.remove("is-typing");
+            return;
+          }
+          message.textContent += characters[characterIndex];
+          characterIndex += 1;
+          pageTypingTimer = window.setTimeout(writeNextCharacter, 14);
+        }
+        pageTypingTimer = window.setTimeout(writeNextCharacter, delay || 0);
+      }
+
       function setOpen(envelope, openButton, isOpen) {
         envelope.classList.toggle("is-open", isOpen);
         openButton.textContent = isOpen ? "Tutup surat" : (envelope.id === "reader-envelope" ? "Buka suratmu" : "Buka pratinjau");
         openButton.setAttribute("aria-expanded", String(isOpen));
-        if (isOpen) makeConfetti(envelope);
+        if (isOpen) {
+          makeConfetti(envelope);
+          if (envelope.id === "reader-envelope") typeReaderPage(850);
+        } else if (envelope.id === "reader-envelope") {
+          stopReaderPageTyping();
+        }
       }
 
       function makeConfetti(envelope) {
@@ -1011,6 +1100,9 @@
           pageContent.classList.remove("turn-forward", "turn-back");
           void pageContent.offsetWidth;
           pageContent.classList.add(direction === "next" ? "turn-forward" : "turn-back");
+          if (document.getElementById("reader-envelope").classList.contains("is-open")) {
+            typeReaderPage(300);
+          }
         }
       }
 
@@ -1121,7 +1213,7 @@
         document.getElementById("reader-music").textContent = "♫ Putar lagu";
       });
 
-      form.addEventListener("submit", function (event) {
+      form.addEventListener("submit", async function (event) {
         event.preventDefault();
         var message = document.getElementById("message").value.trim();
         if (!message) {
@@ -1162,12 +1254,20 @@
           songStart: audioStartAt,
           songEnd: audioEndAt
         };
-        var shareUrl = window.location.href.split("#")[0] + "#kartu=" + encodeCard(card);
+        var encodedCard;
+        try {
+          encodedCard = await encodeCard(card);
+        } catch (error) {
+          document.getElementById("form-status").textContent = "Tautan kartu gagal dikompresi. Coba lagi atau gunakan URL audio publik.";
+          showToast("Tautan kartu gagal dibuat. Coba lagi.");
+          return;
+        }
+        var shareUrl = window.location.href.split("#")[0] + "#kartu=" + encodedCard;
         document.getElementById("form-status").textContent = "";
-        showToast("Kartu siap dibagikan. Menyalin tautan...");
+        showToast("Kartu siap dibagikan. Menyalin tautan ringkas...");
         if (navigator.clipboard && window.isSecureContext) {
           navigator.clipboard.writeText(shareUrl).then(function () {
-            showToast("Tautan kartu berhasil disalin. Kirimkan ke orang yang kamu tuju!");
+            showToast("Tautan ringkas berhasil disalin. Kirimkan ke orang yang kamu tuju!");
           }).catch(function () {
             window.prompt("Salin tautan kartu ini:", shareUrl);
           });
@@ -1216,18 +1316,18 @@
 
       var match = window.location.hash.match(/^#kartu=([A-Za-z0-9_-]+)$/);
       if (match) {
-        try {
-          var card = decodeCard(match[1]);
+        decodeCard(match[1]).then(function (card) {
           if (!validSharedCard(card)) throw new Error("Invalid card data");
           showReader(card);
-        } catch (error) {
+        }).catch(function (error) {
           showToast("Tautan kartu tidak terbaca atau isinya tidak lengkap. Minta penulis mengirim tautan yang benar.");
           fillPreview();
-        }
+        });
       } else {
         fillPreview();
       }
     }());
   </script>
-</body>
-</html>
+
+
+</body></html>
