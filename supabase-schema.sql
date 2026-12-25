@@ -1,8 +1,11 @@
 create table if not exists public.shared_cards (
   id text primary key check (id ~ '^[A-Za-z0-9_-]{12}$'),
-  encrypted_payload text not null check (length(encrypted_payload) <= 12000000),
+  encrypted_payload text not null,
   created_at timestamptz not null default now()
 );
+
+alter table public.shared_cards
+  drop constraint if exists shared_cards_encrypted_payload_check;
 
 alter table public.shared_cards enable row level security;
 

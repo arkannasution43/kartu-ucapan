@@ -752,7 +752,7 @@
             <div class="field">
               <label for="song-file">Atau sertakan file lagu</label>
               <input id="song-file" class="file-input" name="song-file" type="file" accept="audio/*">
-              <p class="helper">Lagu yang disertakan akan disimpan bersama kartu dan tidak mengubah tautan berbagi yang tetap singkat; untuk file lagu besar, URL audio publik lebih praktis. Saat tautan dibuka, kartu mencoba memutar lagu otomatis. Jika Chrome memblokirnya, ketuk Buka surat atau tombol putar—browser dapat mensyaratkan interaksi untuk memulai audio.</p>
+              <p class="helper">Lagu yang disertakan akan disimpan bersama kartu tanpa batas ukuran khusus pada formulir; batas kuota dan permintaan tetap mengikuti layanan penyimpanan. Untuk lagu sangat besar, URL audio publik lebih praktis. Saat tautan dibuka, kartu mencoba memutar lagu otomatis. Jika Chrome memblokirnya, ketuk Buka surat atau tombol putar—browser dapat mensyaratkan interaksi untuk memulai audio.</p>
             </div>
             <audio id="audio-player" class="audio-controls hidden" controls preload="metadata" aria-label="Pratinjau lagu"></audio>
             <div class="field">
@@ -990,9 +990,7 @@
             body: JSON.stringify({ id: cardId, encrypted_payload: storedPayload })
           });
           if (response.status === 409) continue;
-          if (response.status === 400) {
-            throw new Error("Ukuran kartu melebihi batas penyimpanan. Gunakan URL audio publik atau pilih file lagu yang lebih kecil.");
-          }
+          if (response.status === 413) throw new Error("Layanan penyimpanan menolak ukuran data. Gunakan URL audio publik untuk lagu yang sangat besar.");
           if (!response.ok) throw new Error("Penyimpanan kartu gagal (HTTP " + response.status + ").");
           return shareBase + "#c=" + cardId + "&k=" + bytesToBase64Url(encryptionKey);
         }
