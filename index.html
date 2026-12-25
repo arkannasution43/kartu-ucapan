@@ -618,7 +618,7 @@
             <div class="field">
               <label for="song-file">Atau sertakan file lagu</label>
               <input id="song-file" class="file-input" name="song-file" type="file" accept="audio/*">
-              <p class="helper">Tautan kartu dikompresi. Lagu yang disertakan tetap menambah panjang tautan; URL audio publik lebih praktis untuk lagu besar.</p>
+              <p class="helper">Tautan kartu dikompresi. Lagu yang disertakan tetap menambah panjang tautan; URL audio publik lebih praktis untuk lagu besar. Saat tautan dibuka, kartu mencoba memutar lagu otomatis; beberapa browser meminta pembaca mengetuk tombol putar.</p>
             </div>
             <audio id="audio-player" class="audio-controls hidden" controls="" preload="metadata" aria-label="Pratinjau lagu"></audio>
             <div class="field">
@@ -729,7 +729,6 @@
       var rangeSelected = document.getElementById("song-range-selected");
       var toastTimer;
       var readerAutoTimer;
-      var audioAutoTimer;
       var readerCard;
       var readerPages = [];
       var readerPageIndex = 0;
@@ -1134,6 +1133,7 @@
           songNote.textContent = songEnd === null
             ? "Lagu dimulai dari " + formatTime(songStart) + "."
             : "Potongan lagu " + formatTime(songStart) + "–" + formatTime(songEnd) + ".";
+          playAudio(true);
         }
         document.title = card.to ? "Untuk " + card.to + " — Kartu Ucapan" : "Kartu Ucapan";
         readerAutoTimer = window.setTimeout(function () {
@@ -1141,9 +1141,6 @@
           var openButton = document.getElementById("reader-open");
           if (!envelope.classList.contains("is-open")) setOpen(envelope, openButton, true);
         }, 650);
-        if (card.song) {
-          audioAutoTimer = window.setTimeout(function () { playAudio(true); }, 1000);
-        }
       }
 
       document.querySelectorAll("#to, #from, #title, #message, #theme").forEach(function (field) {
@@ -1299,7 +1296,6 @@
       });
       document.getElementById("preview-music").addEventListener("click", function () { playAudio(false); });
       document.getElementById("reader-music").addEventListener("click", function () {
-        window.clearTimeout(audioAutoTimer);
         playAudio(false);
       });
       document.getElementById("reader-page-prev").addEventListener("click", function () {
