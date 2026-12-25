@@ -650,6 +650,12 @@
     .share-link-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 9px; }
     .share-link-row input { min-width: 0; }
     .share-result .helper { color: #d6cbaf; }
+    .preview-greeting {
+      margin: 0 auto 14px;
+      color: var(--accent-dark);
+      font-size: 1.05rem;
+      text-align: center;
+    }
 
     .scene {
       --card-bg: #101a2e;
@@ -719,6 +725,11 @@
               </div>
             </div>
             <div class="field">
+              <label for="greeting">Kalimat pembuka untuk pembaca</label>
+              <input id="greeting" name="greeting" maxlength="120" placeholder="Contoh: Untukmu, dengan kasih">
+              <p class="helper">Kalimat ini tampil di atas surat saat tautan dibuka. Kosongkan untuk memakai sapaan otomatis berdasarkan nama penerima.</p>
+            </div>
+            <div class="field">
               <label for="title">Judul kartu</label>
               <input id="title" name="title" maxlength="90" value="Maaf, ada yang ingin kusampaikan">
             </div>
@@ -741,7 +752,7 @@
             <div class="field">
               <label for="song-file">Atau sertakan file lagu</label>
               <input id="song-file" class="file-input" name="song-file" type="file" accept="audio/*">
-              <p class="helper">Tautan kartu dikompresi. Lagu yang disertakan tetap menambah panjang tautan; URL audio publik lebih praktis untuk lagu besar. Saat tautan dibuka, kartu mencoba memutar lagu otomatis. Jika Chrome memblokirnya, ketuk Buka surat atau tombol putar—browser dapat mensyaratkan interaksi untuk memulai audio.</p>
+              <p class="helper">Lagu yang disertakan akan disimpan bersama kartu dan tidak mengubah tautan berbagi yang tetap singkat; untuk file lagu besar, URL audio publik lebih praktis. Saat tautan dibuka, kartu mencoba memutar lagu otomatis. Jika Chrome memblokirnya, ketuk Buka surat atau tombol putar—browser dapat mensyaratkan interaksi untuk memulai audio.</p>
             </div>
             <audio id="audio-player" class="audio-controls hidden" controls preload="metadata" aria-label="Pratinjau lagu"></audio>
             <div class="field">
@@ -761,7 +772,6 @@
                   <p id="song-range-help" class="helper">Tambahkan lagu untuk mengatur cuplikannya.</p>
                 </div>
               </div>
-            </div>
             <div class="form-actions">
               <button class="button button-primary" type="submit">💌 Buat tautan ucapan</button>
               <button class="button button-secondary" id="reset-button" type="button">Mulai ulang</button>
@@ -781,6 +791,7 @@
 
       <div class="preview-wrap">
         <p class="preview-label">Pratinjau kartumu</p>
+        <p id="preview-reader-greeting" class="preview-greeting">Ada yang ingin menyampaikan sesuatu.</p>
         <div id="preview-scene" class="scene" data-theme="arcane">
           <div class="envelope" id="preview-envelope">
             <div class="envelope-back"></div>
@@ -845,6 +856,9 @@
       "use strict";
 
       var themes = ["rose", "lavender", "sage", "sunshine", "arcane"];
+      var supabaseUrl = "https://skzkuwhssdslskmsxznf.supabase.co";
+      var supabasePublishableKey = "sb_publishable_6zGjP7ngF4RilvpRdjGQDw_-nvazFvW";
+      var shareBase = "https://arkannasution43.github.io/kartu-ucapan/";
       var form = document.getElementById("card-form");
       var editorView = document.getElementById("editor-view");
       var readerView = document.getElementById("reader-view");
@@ -897,7 +911,7 @@
       function parseCardBytes(bytes) {
         var payload = JSON.parse(new TextDecoder().decode(bytes));
         if (!Array.isArray(payload)) return payload;
-        if (payload.length !== 8) throw new Error("Invalid compact card data.");
+        if (payload.length !== 8 && payload.length !== 9) throw new Error("Invalid compact card data.");
         return {
           version: 1,
           to: payload[0],
@@ -907,12 +921,13 @@
           theme: payload[4],
           song: payload[5],
           songStart: payload[6],
-          songEnd: payload[7]
+          songEnd: payload[7],
+          greeting: payload.length === 9 ? payload[8] : ""
         };
       }
 
       async function encodeCard(card) {
-        var compactCard = [card.to, card.from, card.title, card.message, card.theme, card.song, card.songStart, card.songEnd];
+        var compactCard = [card.to, card.from, card.title, card.message, card.theme, card.song, card.songStart, card.songEnd, card.greeting || ""];
         var bytes = new TextEncoder().encode(JSON.stringify(compactCard));
         if ("CompressionStream" in window) {
           var compressed = new Blob([bytes]).stream().pipeThrough(new CompressionStream("gzip"));
@@ -936,10 +951,90 @@
         return parseCardBytes(bytes);
       }
 
+      async function saveShortCard(encodedCard) {
+        if (!window.crypto || !window.crypto.subtle) {
+          throw new Error("Browser ini tidak mendukung enkripsi tautan pendek. Gunakan browser terbaru.");
+        }
+        var marker = encodedCard.charCodeAt(0);
+        var packedCardData = base64UrlToBytes(encodedCard.slice(1));
+        var packedCard = new Uint8Array(packedCardData.length + 1);
+        packedCard[0] = marker;
+        packedCard.set(packedCardData, 1);
+
+        var encryptionKey = new Uint8Array(16);
+        var iv = new Uint8Array(12);
+        window.crypto.getRandomValues(encryptionKey);
+        window.crypto.getRandomValues(iv);
+        var cryptoKey = await window.crypto.subtle.importKey(
+          "raw", encryptionKey, { name: "AES-GCM" }, false, ["encrypt"]
+        );
+        var cipherText = new Uint8Array(await window.crypto.subtle.encrypt(
+          { name: "AES-GCM", iv: iv }, cryptoKey, packedCard
+        ));
+        var encryptedPayload = new Uint8Array(iv.length + cipherText.length);
+        encryptedPayload.set(iv);
+        encryptedPayload.set(cipherText, iv.length);
+        var storedPayload = bytesToBase64Url(encryptedPayload);
+
+        for (var attempt = 0; attempt < 3; attempt += 1) {
+          var cardIdBytes = new Uint8Array(9);
+          window.crypto.getRandomValues(cardIdBytes);
+          var cardId = bytesToBase64Url(cardIdBytes);
+          var response = await fetch(supabaseUrl + "/rest/v1/shared_cards", {
+            method: "POST",
+            headers: {
+              apikey: supabasePublishableKey,
+              "Content-Type": "application/json",
+              Prefer: "return=minimal"
+            },
+            body: JSON.stringify({ id: cardId, encrypted_payload: storedPayload })
+          });
+          if (response.status === 409) continue;
+          if (response.status === 400) {
+            throw new Error("Ukuran kartu melebihi batas penyimpanan. Gunakan URL audio publik atau pilih file lagu yang lebih kecil.");
+          }
+          if (!response.ok) throw new Error("Penyimpanan kartu gagal (HTTP " + response.status + ").");
+          return shareBase + "#c=" + cardId + "&k=" + bytesToBase64Url(encryptionKey);
+        }
+        throw new Error("Gagal membuat kode kartu unik. Coba lagi.");
+      }
+
+      async function loadShortCard(cardId, encodedKey) {
+        if (!window.crypto || !window.crypto.subtle) {
+          throw new Error("Browser ini tidak mendukung pembukaan tautan terenkripsi.");
+        }
+        var response = await fetch(
+          supabaseUrl + "/rest/v1/shared_cards?id=eq." + encodeURIComponent(cardId) +
+            "&select=encrypted_payload&limit=1",
+          { headers: { apikey: supabasePublishableKey } }
+        );
+        if (!response.ok) throw new Error("Penyimpanan kartu merespons HTTP " + response.status + ".");
+        var rows = await response.json();
+        if (!Array.isArray(rows) || rows.length !== 1) throw new Error("Kartu tidak ditemukan.");
+        var encryptedPayload = base64UrlToBytes(rows[0].encrypted_payload);
+        if (encryptedPayload.length < 29) throw new Error("Data kartu tidak lengkap.");
+        var iv = encryptedPayload.slice(0, 12);
+        var cipherText = encryptedPayload.slice(12);
+        var cryptoKey = await window.crypto.subtle.importKey(
+          "raw", base64UrlToBytes(encodedKey), { name: "AES-GCM" }, false, ["decrypt"]
+        );
+        var packedCard = new Uint8Array(await window.crypto.subtle.decrypt(
+          { name: "AES-GCM", iv: iv }, cryptoKey, cipherText
+        ));
+        if (packedCard.length < 2 || (packedCard[0] !== 103 && packedCard[0] !== 106)) {
+          throw new Error("Data kartu tidak valid.");
+        }
+        var card = await decodeCard(String.fromCharCode(packedCard[0]) + bytesToBase64Url(packedCard.slice(1)));
+        if (!validSharedCard(card)) throw new Error("Isi kartu tidak valid.");
+        return card;
+      }
+
       function setAudio(source, showControls) {
         audioPlayer.pause();
         audioPlayer.removeAttribute("src");
         audioPlayer.load();
+        audioPlayer.volume = 1;
+        audioPlayer.muted = false;
         pendingAudioSeek = Boolean(source);
         audioPlayer.classList.toggle("hidden", !source || !showControls);
         if (showControls) resetSongRangeControls();
@@ -1090,6 +1185,9 @@
           document.getElementById("message").value.trim() || "Tuliskan ucapanmu di formulir. Pesanmu akan muncul di sini.";
         var to = document.getElementById("to").value.trim();
         var from = document.getElementById("from").value.trim();
+        var greeting = document.getElementById("greeting").value.trim();
+        document.getElementById("preview-reader-greeting").textContent =
+          greeting || (to ? "Untuk " + to + ", dengan kasih." : "Ada yang ingin menyampaikan sesuatu.");
         document.querySelector("#preview-scene .letter-kicker").textContent = to ? "sebuah pesan untuk " + to : "sebuah pesan untukmu";
         document.getElementById("preview-from").textContent = from ? "Dengan hangat, " + from : "";
         document.getElementById("preview-scene").dataset.theme = document.getElementById("theme").value;
@@ -1161,6 +1259,7 @@
         return card && typeof card === "object" &&
           typeof card.title === "string" && typeof card.message === "string" &&
           typeof card.to === "string" && typeof card.from === "string" &&
+          (card.greeting === undefined || typeof card.greeting === "string") &&
           themes.indexOf(card.theme) !== -1 &&
           (typeof card.song === "string" || card.song === "") &&
           (card.songStart === undefined || (Number.isFinite(card.songStart) && card.songStart >= 0)) &&
@@ -1251,7 +1350,8 @@
         readerPageIndex = 0;
         editorView.classList.add("hidden");
         readerView.classList.remove("hidden");
-        document.getElementById("reader-heading").textContent = card.to ? "Untuk " + card.to + ", dengan kasih." : "Ada yang ingin menyampaikan sesuatu.";
+        document.getElementById("reader-heading").textContent =
+          card.greeting || (card.to ? "Untuk " + card.to + ", dengan kasih." : "Ada yang ingin menyampaikan sesuatu.");
         document.getElementById("reader-title").textContent = card.title;
         document.getElementById("reader-from").textContent = card.from ? "Dengan hangat, " + card.from : "";
         document.querySelector("#reader-scene .letter-kicker").textContent = card.to ? "sebuah pesan untuk " + card.to : "sebuah pesan untukmu";
@@ -1278,7 +1378,7 @@
         }, 650);
       }
 
-      document.querySelectorAll("#to, #from, #title, #message, #theme").forEach(function (field) {
+      document.querySelectorAll("#to, #from, #title, #message, #theme, #greeting").forEach(function (field) {
         field.addEventListener("input", fillPreview);
         field.addEventListener("change", fillPreview);
       });
@@ -1382,6 +1482,7 @@
           version: 1,
           to: document.getElementById("to").value.trim(),
           from: document.getElementById("from").value.trim(),
+          greeting: document.getElementById("greeting").value.trim(),
           title: document.getElementById("title").value.trim() || "Maaf, ada yang ingin kusampaikan",
           message: message,
           theme: document.getElementById("theme").value,
@@ -1397,8 +1498,16 @@
           showToast("Tautan kartu gagal dibuat. Coba lagi.");
           return;
         }
-        var shareBase = "https://arkannasution43.github.io/kartu-ucapan/";
-        shareInput.value = shareBase + "#kartu=" + encodedCard;
+        try {
+          shareInput.value = await saveShortCard(encodedCard);
+        } catch (error) {
+          var errorMessage = error.name === "TypeError"
+            ? "Koneksi ke penyimpanan kartu gagal. Periksa jaringan lalu coba lagi."
+            : error.message;
+          document.getElementById("form-status").textContent = errorMessage;
+          showToast(errorMessage);
+          return;
+        }
         shareResult.classList.remove("hidden");
         shareStatus.textContent = "Tautan sudah siap. Tekan Salin tautan untuk menyalinnya.";
         document.getElementById("form-status").textContent = "";
@@ -1471,8 +1580,21 @@
         readerResizeTimer = window.setTimeout(prepareReaderPages, 150);
       });
 
+      var shortMatch = window.location.hash.match(/^#c=([A-Za-z0-9_-]{12})&k=([A-Za-z0-9_-]{22})$/);
       var match = window.location.hash.match(/^#kartu=([A-Za-z0-9_-]+)$/);
-      if (match) {
+      if (shortMatch) {
+        editorView.classList.add("hidden");
+        readerView.classList.remove("hidden");
+        document.getElementById("reader-heading").textContent = "Surat sedang dibuka...";
+        loadShortCard(shortMatch[1], shortMatch[2]).then(function (card) {
+          showReader(card);
+        }).catch(function (error) {
+          readerView.classList.add("hidden");
+          editorView.classList.remove("hidden");
+          showToast("Kartu tidak dapat dibuka. " + error.message);
+          fillPreview();
+        });
+      } else if (match) {
         decodeCard(match[1]).then(function (card) {
           if (!validSharedCard(card)) throw new Error("Invalid card data");
           showReader(card);
