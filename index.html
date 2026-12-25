@@ -1,11 +1,13 @@
-<!DOCTYPE html><html lang="id"><head>
+<!DOCTYPE html>
+<html lang="id">
+<head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#fff8f4">
   <title>Kartu Ucapan</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
-  <link href="https://fonts.googleapis.com/css2?family=Lora:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Lora:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
     :root {
       color-scheme: light;
@@ -565,22 +567,146 @@
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
     }
+
+    :root {
+      --ink: #f4ead3;
+      --muted: #c2b89e;
+      --accent: #d3ad63;
+      --accent-dark: #efcf83;
+      --paper: #f3e7cb;
+      --wash: #151a2b;
+      --line: rgba(215, 180, 103, .34);
+      --shadow: 0 24px 70px rgba(2, 5, 14, .4);
+    }
+
+    body {
+      color: var(--ink);
+      background:
+        radial-gradient(ellipse at 12% 0, rgba(102, 76, 130, .34), transparent 34rem),
+        radial-gradient(ellipse at 91% 28%, rgba(131, 80, 57, .2), transparent 30rem),
+        radial-gradient(ellipse at 72% 100%, rgba(34, 66, 94, .3), transparent 35rem),
+        linear-gradient(155deg, #0a1020, #15182a 58%, #101a2a);
+    }
+
+    .brand-mark {
+      border: 1px solid rgba(215, 180, 103, .48);
+      background: linear-gradient(145deg, #3a2a43, #17253a);
+      color: #f0d48f;
+    }
+
+    .top-note, .intro-copy, .preview-label, .reader-heading p, .footer-note {
+      color: var(--muted);
+    }
+
+    .eyebrow, .range-times strong { color: var(--accent-dark); }
+    .editor-card {
+      border-color: rgba(215, 180, 103, .3);
+      border-top-color: rgba(215, 180, 103, .82);
+      background: linear-gradient(145deg, rgba(27,34,54,.97), rgba(18,25,42,.96));
+      box-shadow: 0 19px 55px rgba(2, 5, 14, .34);
+    }
+
+    .editor-card h2, label, .field-label { color: var(--ink); }
+    input, textarea, select {
+      border-color: rgba(125, 99, 68, .38);
+      background: #f3e8d0;
+      color: #30243a;
+    }
+
+    input:focus, textarea:focus, select:focus {
+      border-color: #d6b66e;
+      box-shadow: 0 0 0 3px rgba(214, 182, 110, .2);
+    }
+
+    .helper { color: #c2b89e; }
+    .range-track { background: #484456; }
+    .range-selected { background: linear-gradient(90deg, #f0d28b, #b78643); }
+    .range-slider input[type="range"]::-webkit-slider-thumb,
+    .range-slider input[type="range"]::-moz-range-thumb {
+      border-color: #fff4d8;
+      background: #d3ad63;
+    }
+
+    .button-primary {
+      color: #211a2b;
+      background: linear-gradient(135deg, #f2d794, #bd8f48);
+      box-shadow: 0 9px 22px rgba(190, 145, 67, .24);
+    }
+
+    .button-primary:hover { box-shadow: 0 12px 28px rgba(190, 145, 67, .34); }
+    .button-secondary { border-color: var(--line); color: var(--ink); background: rgba(255,255,255,.06); }
+    .button-secondary:hover { border-color: var(--accent); background: rgba(215,180,103,.12); }
+    :focus-visible { outline-color: rgba(239, 207, 131, .72); }
+    .status { color: var(--accent-dark); }
+
+    .share-result {
+      margin-top: 16px;
+      padding: 16px;
+      border: 1px solid rgba(215, 180, 103, .42);
+      border-radius: 18px;
+      background: rgba(8, 14, 27, .7);
+    }
+
+    .share-link-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 9px; }
+    .share-link-row input { min-width: 0; }
+    .share-result .helper { color: #d6cbaf; }
+
+    .scene {
+      --card-bg: #101a2e;
+      --card-accent: #8e314a;
+      border-color: rgba(215, 180, 103, .36);
+      background:
+        radial-gradient(1.5px 1.5px at 12% 18%, rgba(255,229,165,.95) 50%, transparent 100%),
+        radial-gradient(1px 1px at 82% 23%, rgba(255,242,207,.9) 50%, transparent 100%),
+        radial-gradient(2px 2px at 73% 78%, rgba(255,218,139,.8) 50%, transparent 100%),
+        radial-gradient(ellipse at 80% 8%, rgba(113,81,143,.36), transparent 42%),
+        radial-gradient(ellipse at 9% 96%, rgba(113,57,62,.3), transparent 40%),
+        linear-gradient(145deg, #0c1425, #1a2035 56%, #101827);
+    }
+
+    .scene[data-theme="arcane"] { --card-bg: #111a2c; --card-accent: #8e314a; }
+    .scene[data-theme="arcane"]::before { content: "✦"; color: rgba(245,220,159,.78); }
+    .scene[data-theme="arcane"]::after { content: "☾"; color: rgba(245,220,159,.64); }
+    .envelope-back { background: linear-gradient(145deg, #773044, #2f1e32); }
+
+    .letter {
+      border-color: rgba(159, 126, 78, .7);
+      background:
+        linear-gradient(90deg, transparent 26px, rgba(153,81,79,.18) 27px, transparent 28px),
+        repeating-linear-gradient(0deg, transparent, transparent 31px, rgba(114,83,69,.09) 32px),
+        radial-gradient(ellipse at 100% 0, rgba(255,255,255,.5), transparent 44%),
+        linear-gradient(135deg, #fbf2df, #eadbbd);
+      color: #352a3b;
+      box-shadow: inset 0 0 24px rgba(151,110,63,.11), 0 12px 30px rgba(2,5,14,.32);
+    }
+
+    .letter .letter-kicker, .letter-from { color: #78314a; }
+    .letter h2, .letter-message { color: #352a3b; }
+    .envelope-front { background: linear-gradient(145deg, #a64c5f, #671f3b); }
+    .envelope-flap { background: linear-gradient(145deg, #b95d69, #7a2944); }
+    .seal { border-color: rgba(255,244,216,.9); background: linear-gradient(145deg, #f8e6ae, #bd8f48); }
+    .reader-shell .letter-page-nav { color: #78314a; }
+    .toast { border-color: rgba(215,180,103,.45); background: #f3e8d0; color: #30243a; }
+
+    @media (max-width: 520px) {
+      .share-link-row { grid-template-columns: 1fr; }
+    }
   </style>
 </head>
 <body>
   <header class="topbar">
     <div class="brand"><span class="brand-mark" aria-hidden="true">💌</span> Kartu Ucapan</div>
-    <div class="top-note">dibuat dengan sedikit waktu dan banyak rasa</div>
+    <div class="top-note">surat bersegel di bawah langit berbintang</div>
   </header>
 
   <main>
     <section id="editor-view" class="editor-layout">
       <div class="intro">
-        <p class="eyebrow">Mulai dari ketulusan</p>
-        <h1>Maaf yang tulus, disampaikan dengan hati.</h1>
-        <p class="intro-copy">Rangkai kata yang mengakui kesalahan, menghargai perasaannya, dan memberi ruang untuk memilih. Tambahkan lagu yang mengiringi kata-katamu.</p>
+        <p class="eyebrow">Sepenuh hati untukmu</p>
+        <h1>Selembar maaf, ditulis dari hati.</h1>
+        <p class="intro-copy">Rangkai kata dengan jujur, beri ruang untuk perasaan, lalu kirimkan seperti surat ajaib yang melintasi malam. Tambahkan lagu yang ingin menemani pesannya.</p>
         <div class="editor-card">
-          <h2>Surat permintaan maaf</h2>
+          <h2>Tulis surat bersegelmu</h2>
           <form id="card-form">
             <div class="field-row">
               <div class="field">
@@ -602,12 +728,9 @@
               <p class="helper">Tulis dari sudut pandangmu. Permintaan maaf yang tulus tidak menuntut penerima untuk segera memaafkan.</p>
             </div>
             <div class="field">
-              <label for="theme">Suasana kartu</label>
+              <label for="theme">Suasana surat</label>
               <select id="theme" name="theme">
-                <option value="rose">Mawar lembut</option>
-                <option value="lavender">Lavender</option>
-                <option value="sage">Hijau teduh</option>
-                <option value="sunshine">Hangat cerah</option>
+                <option value="arcane" selected>Akademi Bintang — malam dan lilin</option>
               </select>
             </div>
             <div class="field">
@@ -618,9 +741,9 @@
             <div class="field">
               <label for="song-file">Atau sertakan file lagu</label>
               <input id="song-file" class="file-input" name="song-file" type="file" accept="audio/*">
-              <p class="helper">Tautan kartu dikompresi. Lagu yang disertakan tetap menambah panjang tautan; URL audio publik lebih praktis untuk lagu besar. Saat tautan dibuka, kartu mencoba memutar lagu otomatis; beberapa browser meminta pembaca mengetuk tombol putar.</p>
+              <p class="helper">Tautan kartu dikompresi. Lagu yang disertakan tetap menambah panjang tautan; URL audio publik lebih praktis untuk lagu besar. Saat tautan dibuka, kartu mencoba memutar lagu otomatis. Jika Chrome memblokirnya, ketuk Buka surat atau tombol putar—browser dapat mensyaratkan interaksi untuk memulai audio.</p>
             </div>
-            <audio id="audio-player" class="audio-controls hidden" controls="" preload="metadata" aria-label="Pratinjau lagu"></audio>
+            <audio id="audio-player" class="audio-controls hidden" controls preload="metadata" aria-label="Pratinjau lagu"></audio>
             <div class="field">
               <span class="field-label">Bagian lagu yang diputar</span>
                 <p class="helper">Geser kedua penanda untuk memilih bagian lagu, seperti memilih cuplikan musik.</p>
@@ -632,25 +755,33 @@
                   <div class="range-slider" id="song-range-slider">
                     <div class="range-track" aria-hidden="true"></div>
                     <div class="range-selected" id="song-range-selected" aria-hidden="true"></div>
-                    <input id="song-start" name="song-start" type="range" min="0" max="0" step="0.1" value="0" aria-label="Awal potongan lagu" disabled="">
-                    <input id="song-end" name="song-end" type="range" min="0" max="0" step="0.1" value="0" aria-label="Akhir potongan lagu" disabled="">
+                    <input id="song-start" name="song-start" type="range" min="0" max="0" step="0.1" value="0" aria-label="Awal potongan lagu" disabled>
+                    <input id="song-end" name="song-end" type="range" min="0" max="0" step="0.1" value="0" aria-label="Akhir potongan lagu" disabled>
                   </div>
                   <p id="song-range-help" class="helper">Tambahkan lagu untuk mengatur cuplikannya.</p>
                 </div>
               </div>
-            </form></div>
+            </div>
             <div class="form-actions">
               <button class="button button-primary" type="submit">💌 Buat tautan ucapan</button>
               <button class="button button-secondary" id="reset-button" type="button">Mulai ulang</button>
             </div>
             <p id="form-status" class="status" role="status" aria-live="polite"></p>
-          
+            <section id="share-result" class="share-result hidden" aria-labelledby="share-label">
+              <label id="share-label" for="share-url">Tautan kartu untuk dibagikan</label>
+              <div class="share-link-row">
+                <input id="share-url" type="text" readonly aria-describedby="share-status">
+                <button class="button button-primary" id="copy-share-link" type="button">Salin tautan</button>
+              </div>
+              <p id="share-status" class="helper" role="status" aria-live="polite"></p>
+            </section>
+          </form>
         </div>
-      
+      </div>
 
       <div class="preview-wrap">
         <p class="preview-label">Pratinjau kartumu</p>
-        <div id="preview-scene" class="scene" data-theme="rose">
+        <div id="preview-scene" class="scene" data-theme="arcane">
           <div class="envelope" id="preview-envelope">
             <div class="envelope-back"></div>
             <article class="letter">
@@ -661,7 +792,7 @@
             </article>
             <div class="envelope-front"></div>
             <div class="envelope-flap"></div>
-            <div class="seal" aria-hidden="true">♡</div>
+            <div class="seal" aria-hidden="true">✦</div>
             <button class="button button-primary open-button" id="preview-open" type="button">Buka pratinjau</button>
           </div>
         </div>
@@ -677,7 +808,7 @@
         <h1 id="reader-heading">Aku ingin meminta maaf dengan tulus.</h1>
         <p>Kamu tak perlu menjawab sekarang. Baca saat kamu siap.</p>
       </div>
-      <div id="reader-scene" class="scene" data-theme="rose">
+      <div id="reader-scene" class="scene" data-theme="arcane">
         <div class="envelope" id="reader-envelope">
           <div class="envelope-back"></div>
           <article class="letter">
@@ -687,7 +818,7 @@
               <p id="reader-message" class="letter-message" aria-live="off"></p>
               <p id="reader-from" class="letter-from"></p>
             </div>
-            <nav id="reader-page-nav" class="letter-page-nav" aria-label="Halaman surat" hidden="">
+            <nav id="reader-page-nav" class="letter-page-nav" aria-label="Halaman surat" hidden>
               <button id="reader-page-prev" type="button">← Sebelumnya</button>
               <span id="reader-page-count" aria-live="polite">1 / 1</span>
               <button id="reader-page-next" type="button">Berikutnya →</button>
@@ -695,7 +826,7 @@
           </article>
           <div class="envelope-front"></div>
           <div class="envelope-flap"></div>
-          <div class="seal" aria-hidden="true">♡</div>
+          <div class="seal" aria-hidden="true">✦</div>
           <button class="button button-primary open-button" id="reader-open" type="button">Buka suratmu</button>
         </div>
       </div>
@@ -713,12 +844,15 @@
     (function () {
       "use strict";
 
-      var themes = ["rose", "lavender", "sage", "sunshine"];
+      var themes = ["rose", "lavender", "sage", "sunshine", "arcane"];
       var form = document.getElementById("card-form");
       var editorView = document.getElementById("editor-view");
       var readerView = document.getElementById("reader-view");
       var audioPlayer = document.getElementById("audio-player");
       var toast = document.getElementById("toast");
+      var shareResult = document.getElementById("share-result");
+      var shareInput = document.getElementById("share-url");
+      var shareStatus = document.getElementById("share-status");
       var audioData = "";
       var audioFileReading = false;
       var audioStartAt = 0;
@@ -1125,6 +1259,7 @@
         prepareReaderPages();
         var songStart = typeof card.songStart === "number" ? card.songStart : 0;
         var songEnd = typeof card.songEnd === "number" ? card.songEnd : null;
+        audioPlayer.autoplay = Boolean(card.song);
         setAudioRange(songStart, songEnd);
         setAudio(card.song, false);
         var songNote = document.getElementById("reader-song-note");
@@ -1212,6 +1347,9 @@
 
       form.addEventListener("submit", async function (event) {
         event.preventDefault();
+        shareResult.classList.add("hidden");
+        shareInput.value = "";
+        shareStatus.textContent = "";
         var message = document.getElementById("message").value.trim();
         if (!message) {
           document.getElementById("form-status").textContent = "Tulis isi ucapan terlebih dahulu.";
@@ -1259,17 +1397,36 @@
           showToast("Tautan kartu gagal dibuat. Coba lagi.");
           return;
         }
-        var shareUrl = window.location.href.split("#")[0] + "#kartu=" + encodedCard;
+        var shareBase = "https://arkannasution43.github.io/kartu-ucapan/";
+        shareInput.value = shareBase + "#kartu=" + encodedCard;
+        shareResult.classList.remove("hidden");
+        shareStatus.textContent = "Tautan sudah siap. Tekan Salin tautan untuk menyalinnya.";
         document.getElementById("form-status").textContent = "";
-        showToast("Kartu siap dibagikan. Menyalin tautan ringkas...");
-        if (navigator.clipboard && window.isSecureContext) {
-          navigator.clipboard.writeText(shareUrl).then(function () {
-            showToast("Tautan ringkas berhasil disalin. Kirimkan ke orang yang kamu tuju!");
-          }).catch(function () {
-            window.prompt("Salin tautan kartu ini:", shareUrl);
-          });
-        } else {
-          window.prompt("Salin tautan kartu ini:", shareUrl);
+        showToast("Kartu siap dibagikan. Salin tautannya di bawah.");
+      });
+
+      document.getElementById("copy-share-link").addEventListener("click", async function () {
+        if (!shareInput.value) {
+          shareStatus.textContent = "Buat tautan kartu terlebih dahulu.";
+          return;
+        }
+        if (!navigator.clipboard || !window.isSecureContext) {
+          shareInput.focus();
+          shareInput.select();
+          shareInput.setSelectionRange(0, shareInput.value.length);
+          shareStatus.textContent = "Tautan sudah dipilih. Salin dengan Ctrl+C, atau tekan lama lalu pilih Salin.";
+          return;
+        }
+        try {
+          await navigator.clipboard.writeText(shareInput.value);
+          shareStatus.textContent = "Tautan berhasil disalin. Siap dikirim kepada pembaca.";
+          showToast("Tautan berhasil disalin.");
+        } catch (error) {
+          shareInput.focus();
+          shareInput.select();
+          shareInput.setSelectionRange(0, shareInput.value.length);
+          shareStatus.textContent = "Browser menolak akses papan klip. Tautan sudah dipilih—salin dengan Ctrl+C atau tekan lama lalu pilih Salin.";
+          showToast("Tautan sudah dipilih agar bisa disalin secara manual.");
         }
       });
 
@@ -1281,6 +1438,9 @@
         setAudio("", false);
         resetSongRangeControls();
         document.getElementById("form-status").textContent = "";
+        shareInput.value = "";
+        shareStatus.textContent = "";
+        shareResult.classList.add("hidden");
         fillPreview();
         setOpen(document.getElementById("preview-envelope"), document.getElementById("preview-open"), false);
       });
@@ -1291,6 +1451,7 @@
       });
       document.getElementById("reader-open").addEventListener("click", function () {
         window.clearTimeout(readerAutoTimer);
+        if (readerCard && readerCard.song && audioPlayer.paused) playAudio(false);
         var envelope = document.getElementById("reader-envelope");
         setOpen(envelope, this, !envelope.classList.contains("is-open"));
       });
@@ -1324,6 +1485,5 @@
       }
     }());
   </script>
-
-
-</body></html>
+</body>
+</html>
