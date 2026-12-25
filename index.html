@@ -160,11 +160,59 @@
     }
 
     .file-input { padding: 9px 11px; }
-    .song-range { align-items: end; }
-    .time-field { min-width: 0; }
-    .time-entry { display: flex; align-items: center; gap: 7px; }
-    .time-entry input { min-width: 0; }
-    .time-entry .button { min-height: 43px; padding: 0 11px; font-size: .76rem; white-space: nowrap; }
+    .song-range { margin-top: 15px; }
+    .range-times { display: flex; justify-content: space-between; gap: 12px; color: var(--muted); font-size: .79rem; }
+    .range-times strong { display: block; margin-top: 3px; color: var(--accent-dark); font-size: .96rem; font-variant-numeric: tabular-nums; }
+    .range-slider { position: relative; height: 36px; margin: 8px 8px 0; touch-action: pan-y; }
+    .range-track, .range-selected {
+      position: absolute;
+      top: 15px;
+      height: 6px;
+      border-radius: 999px;
+    }
+    .range-track { right: 0; left: 0; background: #eadfe2; }
+    .range-selected { left: 0; width: 100%; background: linear-gradient(90deg, #eaa0ad, #b34f70); }
+    .range-slider input[type="range"] {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 36px;
+      margin: 0;
+      padding: 0;
+      border: 0;
+      border-radius: 0;
+      min-height: 0;
+      outline: 0;
+      box-shadow: none;
+      appearance: none;
+      background: transparent;
+      pointer-events: none;
+    }
+    .range-slider input[type="range"]::-webkit-slider-runnable-track { height: 6px; background: transparent; }
+    .range-slider input[type="range"]::-moz-range-track { height: 6px; background: transparent; }
+    .range-slider input[type="range"]::-webkit-slider-thumb {
+      width: 22px;
+      height: 22px;
+      margin-top: -8px;
+      border: 3px solid white;
+      border-radius: 50%;
+      appearance: none;
+      background: var(--accent);
+      box-shadow: 0 2px 8px rgba(89,49,67,.3);
+      pointer-events: auto;
+      cursor: grab;
+    }
+    .range-slider input[type="range"]::-moz-range-thumb {
+      width: 16px;
+      height: 16px;
+      border: 3px solid white;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 2px 8px rgba(89,49,67,.3);
+      pointer-events: auto;
+      cursor: grab;
+    }
+    .range-slider input[type="range"]:disabled { opacity: .45; }
     .audio-controls { width: 100%; margin-top: 11px; border-radius: 13px; }
     .form-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 21px; }
 
@@ -223,9 +271,9 @@
       isolation: isolate;
     }
 
-    .scene[data-theme="lavender"] { --card-bg: #f0edff; --card-accent: #7568b6; }
-    .scene[data-theme="sage"] { --card-bg: #eaf3e9; --card-accent: #58866a; }
-    .scene[data-theme="sunshine"] { --card-bg: #fff4d9; --card-accent: #b98531; }
+    .scene[data-theme="lavender"] { --card-bg: #eee9ff; --card-accent: #7568b6; }
+    .scene[data-theme="sage"] { --card-bg: #e7f2eb; --card-accent: #58866a; }
+    .scene[data-theme="sunshine"] { --card-bg: #fff1d2; --card-accent: #b98531; }
     .scene::before, .scene::after {
       position: absolute;
       z-index: -1;
@@ -235,7 +283,13 @@
       animation: drift 7s ease-in-out infinite;
     }
     .scene::before { content: "✿"; top: 14px; left: 21px; transform: rotate(-15deg); }
-    .scene::after { content: "✧"; right: 22px; bottom: 10px; animation-delay: -3s; }
+    .scene::after { content: "♡"; right: 22px; bottom: 10px; animation-delay: -3s; }
+    .scene[data-theme="lavender"]::before { content: "✧"; }
+    .scene[data-theme="lavender"]::after { content: "☾"; }
+    .scene[data-theme="sage"]::before { content: "❀"; }
+    .scene[data-theme="sage"]::after { content: "❧"; }
+    .scene[data-theme="sunshine"]::before { content: "☼"; }
+    .scene[data-theme="sunshine"]::after { content: "✦"; }
 
     .envelope {
       position: relative;
@@ -263,7 +317,9 @@
       border: 1px solid rgba(230,216,216,.85);
       border-radius: 13px;
       background:
+        linear-gradient(90deg, transparent 26px, rgba(224,174,181,.34) 27px, transparent 28px),
         repeating-linear-gradient(0deg, transparent, transparent 31px, rgba(197,180,185,.14) 32px),
+        radial-gradient(ellipse at 100% 0, rgba(255,230,224,.65), transparent 44%),
         var(--paper);
       box-shadow: 0 10px 24px rgba(79,50,62,.13);
       opacity: 0;
@@ -369,14 +425,40 @@
     }
     .preview-bottom .button { min-height: 40px; padding: 0 14px; font-size: .84rem; }
     .reader-shell { max-width: 710px; margin: 0 auto; padding-top: 10px; }
-    .reader-shell .scene { min-height: 600px; }
-    .reader-shell .envelope { width: min(100%, 470px); min-height: 365px; }
+    .reader-shell .scene { min-height: 650px; }
+    .reader-shell .envelope { width: min(100%, 470px); min-height: 410px; }
     .reader-shell .envelope-back, .reader-shell .envelope-front { inset-block-start: 60px; }
     .reader-shell .envelope-flap { top: 60px; height: 180px; }
     .reader-shell .seal { top: 187px; }
-    .reader-shell .letter { inset: 0 20px 48px; padding: 34px 30px; }
+    .reader-shell .letter { inset: 0 20px 48px; overflow: hidden; padding: 30px 30px 46px; }
     .reader-shell .letter h2 { font-size: 2rem; }
     .reader-shell .letter-message { font-size: 1.1rem; }
+    .reader-shell .letter-page-nav {
+      position: absolute;
+      right: 18px;
+      bottom: 12px;
+      left: 30px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      color: var(--card-accent);
+      font: 700 .72rem "Segoe UI", sans-serif;
+    }
+    .letter-page-nav[hidden] { display: none; }
+    .letter-page-nav button {
+      padding: 5px 0;
+      border: 0;
+      background: transparent;
+      color: inherit;
+      font: inherit;
+    }
+    .letter-page-nav button:disabled { opacity: .35; cursor: default; }
+    .letter-page-content { transform-origin: center; }
+    .letter-page-content.turn-forward { animation: page-turn-forward .42s ease both; }
+    .letter-page-content.turn-back { animation: page-turn-back .42s ease both; }
+    .reader-shell .letter.continuation .letter-title { display: none; }
+    .reader-shell .letter-message { overflow-wrap: anywhere; }
     .reader-shell .open-button { bottom: 0; }
     .reader-heading { margin: 8px auto 26px; text-align: center; }
     .reader-heading h1 { margin: auto; font-size: clamp(2rem, 5vw, 3.2rem); }
@@ -431,6 +513,14 @@
       78% { transform: translateY(-10px) rotateX(1deg) scale(1); }
       100% { opacity: 1; transform: translateY(-18px) rotateX(0) scale(1); }
     }
+    @keyframes page-turn-forward {
+      from { opacity: .45; transform: perspective(700px) rotateY(-12deg) translateX(10px); }
+      to { opacity: 1; transform: perspective(700px) rotateY(0) translateX(0); }
+    }
+    @keyframes page-turn-back {
+      from { opacity: .45; transform: perspective(700px) rotateY(12deg) translateX(-10px); }
+      to { opacity: 1; transform: perspective(700px) rotateY(0) translateX(0); }
+    }
     @keyframes burst {
       from { opacity: 1; transform: translate(-50%, -50%) rotate(0) scale(.4); }
       to { opacity: 0; transform: translate(var(--x), var(--y)) rotate(var(--turn)) scale(1.15); }
@@ -455,9 +545,12 @@
       .scene { min-height: 420px; padding: 18px; border-radius: 24px; }
       .envelope { min-height: 290px; }
       .letter { inset: 13px 11px 41px; padding: 21px 17px; }
-      .reader-shell .scene { min-height: 490px; }
-      .reader-shell .envelope { min-height: 330px; }
-      .reader-shell .letter { inset: 8px 12px 47px; padding: 26px 19px; }
+      .reader-shell .scene { min-height: 550px; }
+      .reader-shell .envelope { min-height: 370px; }
+      .reader-shell .letter { inset: 8px 12px 47px; padding: 24px 19px 44px; }
+      .reader-shell .letter h2 { font-size: 1.65rem; }
+      .reader-shell .letter-message { font-size: 1rem; }
+      .reader-shell .letter-page-nav { right: 12px; left: 19px; bottom: 10px; }
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -521,21 +614,19 @@
             <audio id="audio-player" class="audio-controls hidden" controls preload="metadata" aria-label="Pratinjau lagu"></audio>
             <div class="field">
               <span class="field-label">Bagian lagu yang diputar</span>
-              <p class="helper">Atur rentang dalam detik, atau geser pemutar lagu lalu tandai posisinya.</p>
-              <div class="field-row song-range">
-                <div class="time-field">
-                  <label for="song-start">Mulai dari (detik)</label>
-                  <div class="time-entry">
-                    <input id="song-start" name="song-start" type="number" min="0" step="0.1" value="0">
-                    <button class="button button-secondary" id="mark-start" type="button">Ambil posisi</button>
+                <p class="helper">Geser kedua penanda untuk memilih bagian lagu, seperti memilih cuplikan musik.</p>
+                <div class="song-range">
+                  <div class="range-times" aria-live="polite">
+                    <span>Mulai<strong id="song-start-label">00:00</strong></span>
+                    <span style="text-align:right">Selesai<strong id="song-end-label">00:00</strong></span>
                   </div>
-                </div>
-                <div class="time-field">
-                  <label for="song-end">Berhenti di (detik)</label>
-                  <div class="time-entry">
-                    <input id="song-end" name="song-end" type="number" min="0" step="0.1" placeholder="Akhir lagu">
-                    <button class="button button-secondary" id="mark-end" type="button">Ambil posisi</button>
+                  <div class="range-slider" id="song-range-slider">
+                    <div class="range-track" aria-hidden="true"></div>
+                    <div class="range-selected" id="song-range-selected" aria-hidden="true"></div>
+                    <input id="song-start" name="song-start" type="range" min="0" max="0" step="0.1" value="0" aria-label="Awal potongan lagu" disabled>
+                    <input id="song-end" name="song-end" type="range" min="0" max="0" step="0.1" value="0" aria-label="Akhir potongan lagu" disabled>
                   </div>
+                  <p id="song-range-help" class="helper">Tambahkan lagu untuk mengatur cuplikannya.</p>
                 </div>
               </div>
             </div>
@@ -582,9 +673,16 @@
           <div class="envelope-back"></div>
           <article class="letter">
             <p class="letter-kicker">sebuah pesan untukmu</p>
-            <h2 id="reader-title"></h2>
-            <p id="reader-message" class="letter-message"></p>
-            <p id="reader-from" class="letter-from"></p>
+            <div class="letter-page-content" id="reader-page-content">
+              <h2 id="reader-title" class="letter-title"></h2>
+              <p id="reader-message" class="letter-message"></p>
+              <p id="reader-from" class="letter-from"></p>
+            </div>
+            <nav id="reader-page-nav" class="letter-page-nav" aria-label="Halaman surat" hidden>
+              <button id="reader-page-prev" type="button">← Sebelumnya</button>
+              <span id="reader-page-count" aria-live="polite">1 / 1</span>
+              <button id="reader-page-next" type="button">Berikutnya →</button>
+            </nav>
           </article>
           <div class="envelope-front"></div>
           <div class="envelope-flap"></div>
@@ -617,9 +715,16 @@
       var audioStartAt = 0;
       var audioEndAt = null;
       var pendingAudioSeek = false;
+      var rangeStart = document.getElementById("song-start");
+      var rangeEnd = document.getElementById("song-end");
+      var rangeSelected = document.getElementById("song-range-selected");
       var toastTimer;
       var readerAutoTimer;
       var audioAutoTimer;
+      var readerCard;
+      var readerPages = [];
+      var readerPageIndex = 0;
+      var readerResizeTimer;
 
       function showToast(message) {
         toast.textContent = message;
@@ -652,6 +757,7 @@
         audioPlayer.load();
         pendingAudioSeek = Boolean(source);
         audioPlayer.classList.toggle("hidden", !source || !showControls);
+        if (showControls) resetSongRangeControls();
         if (source) audioPlayer.src = source;
       }
 
@@ -660,13 +766,90 @@
         audioEndAt = endAt;
       }
 
-      function updateAudioRangeFromFields() {
-        var startValue = document.getElementById("song-start").value;
-        var endValue = document.getElementById("song-end").value;
-        var startAt = startValue === "" ? 0 : Number(startValue);
-        var endAt = endValue === "" ? null : Number(endValue);
-        if (Number.isFinite(startAt) && startAt >= 0) audioStartAt = startAt;
-        audioEndAt = endAt === null || (Number.isFinite(endAt) && endAt >= 0) ? endAt : null;
+      function resetSongRangeControls() {
+        audioStartAt = 0;
+        audioEndAt = null;
+        rangeStart.value = "0";
+        rangeEnd.value = "0";
+        rangeStart.max = "0";
+        rangeEnd.max = "0";
+        rangeStart.disabled = true;
+        rangeEnd.disabled = true;
+        document.getElementById("song-start-label").textContent = "00:00";
+        document.getElementById("song-end-label").textContent = "00:00";
+        document.getElementById("song-range-help").textContent = "Tambahkan lagu untuk mengatur cuplikannya.";
+        rangeSelected.style.left = "0%";
+        rangeSelected.style.width = "100%";
+      }
+
+      function updateSongRangeControls(duration) {
+        if (!Number.isFinite(duration) || duration <= 0) return;
+        var maxTime = Math.max(0.1, duration);
+        var startAt = Math.min(audioStartAt, maxTime - 0.1);
+        var endAt = audioEndAt === null ? maxTime : Math.min(audioEndAt, maxTime);
+        if (endAt <= startAt) {
+          startAt = Math.max(0, endAt - 0.1);
+        }
+        rangeStart.max = maxTime.toFixed(1);
+        rangeEnd.max = maxTime.toFixed(1);
+        rangeStart.min = "0";
+        rangeEnd.min = "0";
+        rangeStart.value = startAt.toFixed(1);
+        rangeEnd.value = endAt.toFixed(1);
+        rangeStart.disabled = false;
+        rangeEnd.disabled = false;
+        audioStartAt = startAt;
+        audioEndAt = endAt;
+        syncSongRangeControls();
+        document.getElementById("song-range-help").textContent = "Geser penanda untuk mengatur cuplikan. Lagu akan berhenti di titik akhir.";
+      }
+
+      function syncSongRangeControls(changedInput) {
+        var maxTime = Number(rangeEnd.max);
+        var step = 0.1;
+        var startAt = Number(rangeStart.value);
+        var endAt = Number(rangeEnd.value);
+        if (!Number.isFinite(maxTime) || maxTime <= 0) return;
+        if (changedInput === rangeStart && startAt >= endAt) {
+          if (startAt < maxTime) endAt = Math.min(maxTime, startAt + step);
+          else startAt = Math.max(0, endAt - step);
+          rangeStart.value = startAt.toFixed(1);
+          rangeEnd.value = endAt.toFixed(1);
+        } else if (changedInput === rangeEnd && endAt <= startAt) {
+          if (endAt > 0) startAt = Math.max(0, endAt - step);
+          else endAt = Math.min(maxTime, startAt + step);
+          rangeStart.value = startAt.toFixed(1);
+          rangeEnd.value = endAt.toFixed(1);
+        }
+        rangeStart.max = maxTime.toFixed(1);
+        rangeEnd.max = maxTime.toFixed(1);
+        if (changedInput === rangeStart) {
+          rangeStart.style.zIndex = "4";
+          rangeEnd.style.zIndex = "3";
+        } else if (changedInput === rangeEnd) {
+          rangeStart.style.zIndex = "3";
+          rangeEnd.style.zIndex = "4";
+        }
+        var startPercent = (startAt / maxTime) * 100;
+        var endPercent = (endAt / maxTime) * 100;
+        rangeSelected.style.left = startPercent + "%";
+        rangeSelected.style.width = Math.max(0, endPercent - startPercent) + "%";
+        document.getElementById("song-start-label").textContent = formatTime(startAt);
+        document.getElementById("song-end-label").textContent = formatTime(endAt);
+        audioStartAt = startAt;
+        audioEndAt = endAt;
+        if (!audioPlayer.paused && (audioPlayer.currentTime < startAt || audioPlayer.currentTime >= endAt)) {
+          audioPlayer.currentTime = startAt;
+        }
+      }
+
+      function updateAudioRangeFromControls() {
+        if (rangeStart.disabled || rangeEnd.disabled) {
+          audioStartAt = 0;
+          audioEndAt = null;
+          return;
+        }
+        syncSongRangeControls();
       }
 
       function seekToAudioStart() {
@@ -763,15 +946,92 @@
             (Number.isFinite(card.songEnd) && card.songEnd > (card.songStart || 0)));
       }
 
+      function paginateReaderMessage(message) {
+        var letter = document.querySelector("#reader-envelope .letter");
+        var kicker = letter.querySelector(".letter-kicker");
+        var title = document.getElementById("reader-title");
+        var from = document.getElementById("reader-from");
+        var style = window.getComputedStyle(letter);
+        var availableHeight = letter.clientHeight - parseFloat(style.paddingTop) -
+          parseFloat(style.paddingBottom) - kicker.offsetHeight -
+          parseFloat(window.getComputedStyle(kicker).marginBottom) - title.offsetHeight -
+          parseFloat(window.getComputedStyle(title).marginBottom) - from.offsetHeight -
+          parseFloat(window.getComputedStyle(from).marginTop) - 6;
+        var measure = document.createElement("p");
+        measure.className = "letter-message";
+        measure.style.position = "fixed";
+        measure.style.top = "0";
+        measure.style.left = "-10000px";
+        measure.style.width = document.getElementById("reader-message").clientWidth + "px";
+        measure.style.visibility = "hidden";
+        document.body.appendChild(measure);
+        var tokens = message.match(/\S+\s*|\s+/g) || [message];
+        var pages = [];
+        var current = "";
+        var maxHeight = Math.max(50, availableHeight);
+        tokens.forEach(function (token) {
+          var candidate = current + token;
+          measure.textContent = candidate;
+          if (current.trim() && measure.scrollHeight > maxHeight) {
+            pages.push(current);
+            current = token;
+          } else {
+            current = candidate;
+          }
+        });
+        if (current || pages.length === 0) pages.push(current);
+        measure.remove();
+        return pages;
+      }
+
+      function renderReaderPage(index, direction) {
+        readerPageIndex = Math.max(0, Math.min(index, readerPages.length - 1));
+        var letter = document.querySelector("#reader-envelope .letter");
+        var pageContent = document.getElementById("reader-page-content");
+        var title = document.getElementById("reader-title");
+        var message = document.getElementById("reader-message");
+        var from = document.getElementById("reader-from");
+        var nav = document.getElementById("reader-page-nav");
+        var to = readerCard.to;
+        letter.classList.toggle("continuation", readerPageIndex > 0);
+        letter.querySelector(".letter-kicker").textContent = readerPageIndex > 0
+          ? (to ? "lanjutan surat untuk " + to : "lanjutan surat")
+          : (to ? "sebuah pesan untuk " + to : "sebuah pesan untukmu");
+        title.textContent = readerPageIndex === 0 ? readerCard.title : "";
+        message.textContent = readerPages[readerPageIndex] || "";
+        from.textContent = readerPageIndex === readerPages.length - 1 && readerCard.from
+          ? "Dengan hangat, " + readerCard.from
+          : "";
+        nav.hidden = readerPages.length <= 1;
+        document.getElementById("reader-page-count").textContent =
+          (readerPageIndex + 1) + " / " + readerPages.length;
+        document.getElementById("reader-page-prev").disabled = readerPageIndex === 0;
+        document.getElementById("reader-page-next").disabled = readerPageIndex === readerPages.length - 1;
+        if (direction) {
+          pageContent.classList.remove("turn-forward", "turn-back");
+          void pageContent.offsetWidth;
+          pageContent.classList.add(direction === "next" ? "turn-forward" : "turn-back");
+        }
+      }
+
+      function prepareReaderPages() {
+        document.querySelector("#reader-envelope .letter").classList.remove("continuation");
+        document.getElementById("reader-title").textContent = readerCard.title;
+        readerPages = paginateReaderMessage(readerCard.message);
+        renderReaderPage(Math.min(readerPageIndex, readerPages.length - 1));
+      }
+
       function showReader(card) {
+        readerCard = card;
+        readerPageIndex = 0;
         editorView.classList.add("hidden");
         readerView.classList.remove("hidden");
         document.getElementById("reader-heading").textContent = card.to ? "Untuk " + card.to + ", dengan kasih." : "Ada yang ingin menyampaikan sesuatu.";
         document.getElementById("reader-title").textContent = card.title;
-        document.getElementById("reader-message").textContent = card.message;
         document.getElementById("reader-from").textContent = card.from ? "Dengan hangat, " + card.from : "";
         document.querySelector("#reader-scene .letter-kicker").textContent = card.to ? "sebuah pesan untuk " + card.to : "sebuah pesan untukmu";
         document.getElementById("reader-scene").dataset.theme = card.theme;
+        prepareReaderPages();
         var songStart = typeof card.songStart === "number" ? card.songStart : 0;
         var songEnd = typeof card.songEnd === "number" ? card.songEnd : null;
         setAudioRange(songStart, songEnd);
@@ -839,27 +1099,12 @@
         reader.readAsDataURL(file);
       });
 
-      document.getElementById("song-start").addEventListener("input", updateAudioRangeFromFields);
-      document.getElementById("song-end").addEventListener("input", updateAudioRangeFromFields);
-      document.getElementById("mark-start").addEventListener("click", function () {
-        if (!audioPlayer.src || audioPlayer.readyState < 1) {
-          showToast("Pilih lagu dan tunggu sampai pemutar siap terlebih dahulu.");
-          return;
-        }
-        document.getElementById("song-start").value = audioPlayer.currentTime.toFixed(1);
-        updateAudioRangeFromFields();
-      });
-      document.getElementById("mark-end").addEventListener("click", function () {
-        if (!audioPlayer.src || audioPlayer.readyState < 1) {
-          showToast("Pilih lagu dan tunggu sampai pemutar siap terlebih dahulu.");
-          return;
-        }
-        document.getElementById("song-end").value = audioPlayer.currentTime.toFixed(1);
-        updateAudioRangeFromFields();
-      });
+      rangeStart.addEventListener("input", function () { syncSongRangeControls(rangeStart); });
+      rangeEnd.addEventListener("input", function () { syncSongRangeControls(rangeEnd); });
 
       audioPlayer.addEventListener("loadedmetadata", function () {
         if (pendingAudioSeek) seekToAudioStart();
+        if (!audioPlayer.classList.contains("hidden")) updateSongRangeControls(audioPlayer.duration);
       });
       audioPlayer.addEventListener("timeupdate", function () {
         if (audioEndAt !== null && audioPlayer.currentTime >= audioEndAt) {
@@ -888,7 +1133,7 @@
           document.getElementById("form-status").textContent = "Tunggu sampai file lagu selesai dibaca.";
           return;
         }
-        updateAudioRangeFromFields();
+        updateAudioRangeFromControls();
         if (!Number.isFinite(audioStartAt) || audioStartAt < 0 ||
             (audioEndAt !== null && (!Number.isFinite(audioEndAt) || audioEndAt <= audioStartAt))) {
           document.getElementById("form-status").textContent = "Waktu berhenti harus lebih besar daripada waktu mulai.";
@@ -937,6 +1182,7 @@
         audioFileReading = false;
         setAudioRange(0, null);
         setAudio("", false);
+        resetSongRangeControls();
         document.getElementById("form-status").textContent = "";
         fillPreview();
         setOpen(document.getElementById("preview-envelope"), document.getElementById("preview-open"), false);
@@ -955,6 +1201,17 @@
       document.getElementById("reader-music").addEventListener("click", function () {
         window.clearTimeout(audioAutoTimer);
         playAudio(false);
+      });
+      document.getElementById("reader-page-prev").addEventListener("click", function () {
+        if (readerPageIndex > 0) renderReaderPage(readerPageIndex - 1, "previous");
+      });
+      document.getElementById("reader-page-next").addEventListener("click", function () {
+        if (readerPageIndex < readerPages.length - 1) renderReaderPage(readerPageIndex + 1, "next");
+      });
+      window.addEventListener("resize", function () {
+        if (!readerCard || readerView.classList.contains("hidden")) return;
+        window.clearTimeout(readerResizeTimer);
+        readerResizeTimer = window.setTimeout(prepareReaderPages, 150);
       });
 
       var match = window.location.hash.match(/^#kartu=([A-Za-z0-9_-]+)$/);
