@@ -233,6 +233,7 @@
     }
 
     .button:hover { transform: translateY(-2px); }
+    .button:disabled { cursor: wait; opacity: .65; transform: none; }
     .button-primary {
       color: white;
       background: linear-gradient(135deg, #ce6a83, #b34f70);
@@ -754,7 +755,7 @@
               <input id="song-file" class="file-input" name="song-file" type="file" accept="audio/*">
               <p class="helper">Lagu yang disertakan akan disimpan bersama kartu tanpa batas ukuran khusus pada formulir; batas kuota dan permintaan tetap mengikuti layanan penyimpanan. Untuk lagu sangat besar, URL audio publik lebih praktis. Saat tautan dibuka, kartu mencoba memutar lagu otomatis. Jika Chrome memblokirnya, ketuk Buka surat atau tombol putar—browser dapat mensyaratkan interaksi untuk memulai audio.</p>
             </div>
-            <audio id="audio-player" class="audio-controls hidden" controls preload="metadata" aria-label="Pratinjau lagu"></audio>
+            <audio id="audio-player" class="audio-controls hidden" controls preload="auto" playsinline aria-label="Pratinjau lagu"></audio>
             <div class="field">
               <span class="field-label">Bagian lagu yang diputar</span>
                 <p class="helper">Geser kedua penanda untuk memilih bagian lagu, seperti memilih cuplikan musik.</p>
@@ -819,6 +820,10 @@
         <h1 id="reader-heading">Aku ingin meminta maaf dengan tulus.</h1>
         <p>Kamu tak perlu menjawab sekarang. Baca saat kamu siap.</p>
       </div>
+      <div class="reader-controls">
+        <button class="button button-secondary" id="reader-music" type="button">♫ Putar lagu</button>
+        <p id="reader-song-note" class="helper reader-song-note hidden"></p>
+      </div>
       <div id="reader-scene" class="scene" data-theme="arcane">
         <div class="envelope" id="reader-envelope">
           <div class="envelope-back"></div>
@@ -840,10 +845,6 @@
           <div class="seal" aria-hidden="true">✦</div>
           <button class="button button-primary open-button" id="reader-open" type="button">Buka suratmu</button>
         </div>
-      </div>
-      <div class="reader-controls">
-        <button class="button button-secondary" id="reader-music" type="button">♫ Putar lagu</button>
-        <p id="reader-song-note" class="helper reader-song-note hidden"></p>
       </div>
       <p class="footer-note">Aku tak meminta kamu cepat memaafkan. Aku ingin kamu tahu bahwa aku sungguh menyesal. ✦</p>
     </section>
@@ -980,15 +981,23 @@
           var cardIdBytes = new Uint8Array(9);
           window.crypto.getRandomValues(cardIdBytes);
           var cardId = bytesToBase64Url(cardIdBytes);
-          var response = await fetch(supabaseUrl + "/rest/v1/shared_cards", {
-            method: "POST",
-            headers: {
-              apikey: supabasePublishableKey,
-              "Content-Type": "application/json",
-              Prefer: "return=minimal"
-            },
-            body: JSON.stringify({ id: cardId, encrypted_payload: storedPayload })
-          });
+          var requestController = new AbortController();
+          var requestTimeout = window.setTimeout(function () { requestController.abort(); }, 60000);
+          var response;
+          try {
+            response = await fetch(supabaseUrl + "/rest/v1/shared_cards", {
+              method: "POST",
+              headers: {
+                apikey: supabasePublishableKey,
+                "Content-Type": "application/json",
+                Prefer: "return=minimal"
+              },
+              body: JSON.stringify({ id: cardId, encrypted_payload: storedPayload }),
+              signal: requestController.signal
+            });
+          } finally {
+            window.clearTimeout(requestTimeout);
+          }
           if (response.status === 409) continue;
           if (response.status === 413) throw new Error("Layanan penyimpanan menolak ukuran data. Gunakan URL audio publik untuk lagu yang sangat besar.");
           if (!response.ok) throw new Error("Penyimpanan kartu gagal (HTTP " + response.status + ").");
@@ -1161,7 +1170,9 @@
           result.catch(function (error) {
             if (automatic && error.name === "NotAllowedError") {
               document.getElementById("reader-music").textContent = "♫ Ketuk untuk memutar";
-              showToast("Browser memblokir putar otomatis. Ketuk tombol lagu untuk mulai memutarnya.");
+              var songNote = document.getElementById("reader-song-note");
+              songNote.textContent += " Putar otomatis diblokir browser. Ketuk tombol lagu di atas untuk mulai.";
+              songNote.classList.remove("hidden");
               return;
             }
             showToast("Lagu tidak dapat diputar. Periksa tautan audio atau coba file audio yang berbeda.");
@@ -1488,28 +1499,55 @@
           songStart: audioStartAt,
           songEnd: audioEndAt
         };
-        var encodedCard;
+        var formStatus = document.getElementById("form-status");
+        var submitButton = form.querySelector('button[type="submit"]');
+        var resetButton = document.getElementById("reset-button");
+        var originalSubmitText = submitButton.textContent;
+        submitButton.disabled = true;
+        resetButton.disabled = true;
+        submitButton.textContent = "Menyimpan kartu...";
+        formStatus.textContent = "Menyimpan kartu dan menyiapkan tautan...";
+        formStatus.scrollIntoView({ behavior: "smooth", block: "nearest" });
         try {
-          encodedCard = await encodeCard(card);
+          var encodedCard;
+          try {
+            encodedCard = await encodeCard(card);
+          } catch (error) {
+            formStatus.textContent = "Kartu gagal disiapkan. Coba lagi atau gunakan URL audio publik.";
+            showToast(formStatus.textContent);
+            formStatus.scrollIntoView({ behavior: "smooth", block: "nearest" });
+            return;
+          }
+          try {
+            shareInput.value = await saveShortCard(encodedCard);
+          } catch (error) {
+            var fallbackLink = shareBase + "#kartu=" + encodedCard;
+            if (fallbackLink.length > 8000) throw error;
+            shareInput.value = fallbackLink;
+            shareResult.classList.remove("hidden");
+            shareStatus.textContent = "Tautan cadangan dibuat karena penyimpanan tautan pendek sedang bermasalah. Tautan ini lebih panjang—salin seluruhnya.";
+            formStatus.textContent = "Tautan panjang cadangan siap. Bagikan tautan lengkap di bawah.";
+            showToast("Tautan cadangan siap. Salin seluruh tautan di bawah.");
+            shareResult.scrollIntoView({ behavior: "smooth", block: "center" });
+            return;
+          }
+          shareResult.classList.remove("hidden");
+          shareStatus.textContent = "Tautan sudah siap. Tekan Salin tautan untuk menyalinnya.";
+          formStatus.textContent = "";
+          showToast("Kartu siap dibagikan. Salin tautannya di bawah.");
+          shareResult.scrollIntoView({ behavior: "smooth", block: "center" });
         } catch (error) {
-          document.getElementById("form-status").textContent = "Tautan kartu gagal dikompresi. Coba lagi atau gunakan URL audio publik.";
-          showToast("Tautan kartu gagal dibuat. Coba lagi.");
-          return;
-        }
-        try {
-          shareInput.value = await saveShortCard(encodedCard);
-        } catch (error) {
-          var errorMessage = error.name === "TypeError"
-            ? "Koneksi ke penyimpanan kartu gagal. Periksa jaringan lalu coba lagi."
+          var errorMessage = error.name === "TypeError" || error.name === "TimeoutError" || error.name === "AbortError"
+            ? "Penyimpanan kartu tidak merespons. Periksa koneksi, lalu coba lagi atau gunakan URL audio publik."
             : error.message;
-          document.getElementById("form-status").textContent = errorMessage;
+          formStatus.textContent = errorMessage;
           showToast(errorMessage);
-          return;
+          formStatus.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        } finally {
+          submitButton.disabled = false;
+          resetButton.disabled = false;
+          submitButton.textContent = originalSubmitText;
         }
-        shareResult.classList.remove("hidden");
-        shareStatus.textContent = "Tautan sudah siap. Tekan Salin tautan untuk menyalinnya.";
-        document.getElementById("form-status").textContent = "";
-        showToast("Kartu siap dibagikan. Salin tautannya di bawah.");
       });
 
       document.getElementById("copy-share-link").addEventListener("click", async function () {
