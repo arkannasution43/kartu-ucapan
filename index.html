@@ -1,0 +1,805 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fff8f4">
+  <title>Kartu Ucapan</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #382d3d;
+      --muted: #827786;
+      --accent: #c65e79;
+      --accent-dark: #9c3e5a;
+      --paper: #fffaf7;
+      --wash: #fff0ef;
+      --line: #eadfe2;
+      --shadow: 0 24px 70px rgba(89, 49, 67, .13);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      min-width: 320px;
+      min-height: 100vh;
+      margin: 0;
+      color: var(--ink);
+      background:
+        radial-gradient(ellipse at 12% 8%, rgba(255, 211, 217, .58), transparent 34rem),
+        radial-gradient(ellipse at 92% 84%, rgba(225, 215, 255, .48), transparent 32rem),
+        #fffaf8;
+      font-family: "Segoe UI", "Trebuchet MS", sans-serif;
+    }
+
+    button, input, textarea, select { font: inherit; }
+    button { cursor: pointer; }
+    .hidden { display: none !important; }
+
+    .topbar {
+      width: min(1120px, calc(100% - 40px));
+      margin: 0 auto;
+      padding: 27px 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      color: var(--ink);
+      font-size: .98rem;
+      font-weight: 750;
+      letter-spacing: -.025em;
+    }
+
+    .brand-mark {
+      display: grid;
+      width: 39px;
+      height: 39px;
+      place-items: center;
+      border-radius: 14px;
+      background: #ffe3e5;
+      font-size: 1.2rem;
+    }
+
+    .top-note { color: var(--muted); font-size: .85rem; }
+
+    main {
+      width: min(1120px, calc(100% - 40px));
+      margin: 14px auto 58px;
+    }
+
+    .editor-layout {
+      display: grid;
+      grid-template-columns: minmax(0, .94fr) minmax(360px, 1.06fr);
+      align-items: start;
+      gap: clamp(30px, 6vw, 78px);
+    }
+
+    .intro { padding: 22px 0 0; }
+    .eyebrow {
+      margin: 0 0 13px;
+      color: var(--accent-dark);
+      font-size: .75rem;
+      font-weight: 800;
+      letter-spacing: .15em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      max-width: 520px;
+      margin: 0;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(2.55rem, 5vw, 4.65rem);
+      font-weight: 500;
+      letter-spacing: -.055em;
+      line-height: 1.02;
+    }
+
+    .intro-copy {
+      max-width: 440px;
+      margin: 18px 0 27px;
+      color: var(--muted);
+      font-size: 1rem;
+      line-height: 1.75;
+    }
+
+    .editor-card {
+      padding: clamp(21px, 3vw, 31px);
+      border: 1px solid rgba(234, 223, 226, .9);
+      border-radius: 26px;
+      background: rgba(255, 255, 255, .84);
+      box-shadow: 0 15px 48px rgba(89, 49, 67, .07);
+      backdrop-filter: blur(12px);
+    }
+
+    .editor-card h2 {
+      margin: 0 0 20px;
+      font-size: 1.05rem;
+      letter-spacing: -.02em;
+    }
+
+    .field { margin: 0 0 17px; }
+    .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    label, .field-label {
+      display: block;
+      margin-bottom: 7px;
+      color: #564b5a;
+      font-size: .82rem;
+      font-weight: 700;
+    }
+
+    input, textarea, select {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      outline: none;
+      background: #fffdfc;
+      color: var(--ink);
+      transition: border-color .2s, box-shadow .2s;
+    }
+
+    input, select { min-height: 45px; padding: 0 13px; }
+    textarea { min-height: 125px; padding: 12px 13px; resize: vertical; line-height: 1.55; }
+    input:focus, textarea:focus, select:focus {
+      border-color: #d78a9c;
+      box-shadow: 0 0 0 3px rgba(198, 94, 121, .12);
+    }
+
+    .helper {
+      margin: 7px 0 0;
+      color: var(--muted);
+      font-size: .76rem;
+      line-height: 1.5;
+    }
+
+    .file-input { padding: 9px 11px; }
+    .form-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 21px; }
+
+    .button {
+      display: inline-flex;
+      min-height: 47px;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      padding: 0 19px;
+      border: 0;
+      border-radius: 14px;
+      font-weight: 750;
+      transition: transform .2s, box-shadow .2s, background .2s;
+    }
+
+    .button:hover { transform: translateY(-2px); }
+    .button-primary {
+      color: white;
+      background: linear-gradient(135deg, #ce6a83, #b34f70);
+      box-shadow: 0 9px 20px rgba(179, 79, 112, .23);
+    }
+    .button-primary:hover { box-shadow: 0 12px 25px rgba(179, 79, 112, .3); }
+    .button-secondary { border: 1px solid var(--line); color: var(--ink); background: white; }
+    .status { min-height: 1.25em; margin: 12px 0 0; color: var(--accent-dark); font-size: .82rem; }
+
+    .preview-wrap { position: sticky; top: 18px; padding-top: 20px; }
+    .preview-label {
+      margin: 0 0 13px;
+      color: var(--muted);
+      font-size: .76rem;
+      font-weight: 750;
+      letter-spacing: .12em;
+      text-align: center;
+      text-transform: uppercase;
+    }
+
+    .scene {
+      --card-bg: #fff0ed;
+      --card-accent: #bb6379;
+      position: relative;
+      display: grid;
+      min-height: 505px;
+      overflow: hidden;
+      place-items: center;
+      padding: 30px;
+      border: 1px solid rgba(255,255,255,.8);
+      border-radius: 32px;
+      background:
+        radial-gradient(ellipse at 15% 15%, rgba(255,255,255,.9), transparent 29%),
+        radial-gradient(ellipse at 90% 85%, rgba(255,255,255,.75), transparent 28%),
+        var(--card-bg);
+      box-shadow: var(--shadow);
+      isolation: isolate;
+    }
+
+    .scene[data-theme="lavender"] { --card-bg: #f0edff; --card-accent: #7568b6; }
+    .scene[data-theme="sage"] { --card-bg: #eaf3e9; --card-accent: #58866a; }
+    .scene[data-theme="sunshine"] { --card-bg: #fff4d9; --card-accent: #b98531; }
+    .scene::before, .scene::after {
+      position: absolute;
+      z-index: -1;
+      color: rgba(255,255,255,.75);
+      font-size: 7rem;
+      pointer-events: none;
+      animation: drift 7s ease-in-out infinite;
+    }
+    .scene::before { content: "✿"; top: 14px; left: 21px; transform: rotate(-15deg); }
+    .scene::after { content: "✧"; right: 22px; bottom: 10px; animation-delay: -3s; }
+
+    .envelope {
+      position: relative;
+      width: min(100%, 400px);
+      min-height: 310px;
+      display: grid;
+      place-items: center;
+      perspective: 1000px;
+    }
+
+    .envelope-back {
+      position: absolute;
+      inset: 52px 0 0;
+      border-radius: 12px 12px 20px 20px;
+      background: color-mix(in srgb, var(--card-accent) 72%, white);
+      box-shadow: 0 20px 35px rgba(60,40,50,.15);
+    }
+
+    .letter {
+      position: absolute;
+      z-index: 1;
+      inset: 8px 18px 42px;
+      overflow: auto;
+      padding: 27px 23px;
+      border: 1px solid rgba(230,216,216,.85);
+      border-radius: 13px;
+      background:
+        repeating-linear-gradient(0deg, transparent, transparent 31px, rgba(197,180,185,.14) 32px),
+        var(--paper);
+      box-shadow: 0 10px 24px rgba(79,50,62,.13);
+      opacity: 0;
+      transform: translateY(58px) scale(.97);
+      transition: transform .55s cubic-bezier(.2,.8,.2,1), opacity .2s ease;
+    }
+
+    .letter .letter-kicker {
+      margin: 0 0 11px;
+      color: var(--card-accent);
+      font-size: .7rem;
+      font-weight: 800;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+    }
+
+    .letter h2 {
+      margin: 0 0 14px;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 1.65rem;
+      font-weight: 500;
+    }
+
+    .letter-message {
+      margin: 0;
+      color: #554b53;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 1rem;
+      line-height: 1.75;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+
+    .letter-from { margin: 20px 0 0; color: var(--card-accent); font-weight: 700; }
+    .envelope-front {
+      position: absolute;
+      z-index: 2;
+      inset: 52px 0 0;
+      overflow: hidden;
+      border-radius: 0 0 20px 20px;
+      background: linear-gradient(145deg, rgba(255,255,255,.18), transparent 50%), var(--card-accent);
+      clip-path: polygon(0 0, 50% 52%, 100% 0, 100% 100%, 0 100%);
+    }
+
+    .envelope-flap {
+      position: absolute;
+      z-index: 3;
+      inset: 52px 0 auto;
+      height: 155px;
+      background: color-mix(in srgb, var(--card-accent) 82%, white);
+      clip-path: polygon(0 0, 100% 0, 50% 100%);
+      transform-origin: top center;
+      backface-visibility: hidden;
+      transition: transform .65s ease;
+      filter: drop-shadow(0 3px 4px rgba(70,40,50,.12));
+    }
+
+    .seal {
+      position: absolute;
+      z-index: 4;
+      top: 164px;
+      left: 50%;
+      display: grid;
+      width: 51px;
+      height: 51px;
+      place-items: center;
+      border: 3px solid rgba(255,255,255,.68);
+      border-radius: 50%;
+      background: #fff5f1;
+      color: var(--card-accent);
+      font-size: 1.45rem;
+      transform: translateX(-50%);
+      transition: opacity .25s, transform .25s;
+    }
+
+    .envelope.is-open .letter {
+      z-index: 4;
+      animation: paper-slide-out 1.2s cubic-bezier(.2,.75,.22,1) .18s both;
+    }
+    .envelope.is-open .envelope-flap {
+      z-index: 0;
+      transform: rotateX(180deg);
+      animation: flap-open .68s ease both;
+    }
+    .envelope.is-open .seal { opacity: 0; transform: translateX(-50%) scale(.6); }
+    .envelope.is-open .envelope-front { z-index: 0; }
+
+    .open-button {
+      position: absolute;
+      z-index: 5;
+      bottom: 2px;
+      left: 50%;
+      min-width: 172px;
+      transform: translateX(-50%);
+    }
+    .open-button:hover { transform: translate(-50%, -2px); }
+
+    .preview-bottom {
+      display: flex;
+      justify-content: center;
+      gap: 9px;
+      margin-top: 15px;
+    }
+    .preview-bottom .button { min-height: 40px; padding: 0 14px; font-size: .84rem; }
+    .reader-shell { max-width: 710px; margin: 0 auto; padding-top: 10px; }
+    .reader-shell .scene { min-height: 600px; }
+    .reader-shell .envelope { width: min(100%, 470px); min-height: 365px; }
+    .reader-shell .envelope-back, .reader-shell .envelope-front { inset-block-start: 60px; }
+    .reader-shell .envelope-flap { top: 60px; height: 180px; }
+    .reader-shell .seal { top: 187px; }
+    .reader-shell .letter { inset: 0 20px 48px; padding: 34px 30px; }
+    .reader-shell .letter h2 { font-size: 2rem; }
+    .reader-shell .letter-message { font-size: 1.1rem; }
+    .reader-shell .open-button { bottom: 0; }
+    .reader-heading { margin: 8px auto 26px; text-align: center; }
+    .reader-heading h1 { margin: auto; font-size: clamp(2rem, 5vw, 3.2rem); }
+    .reader-heading p { margin: 10px 0 0; color: var(--muted); }
+    .reader-controls { margin-top: 18px; text-align: center; }
+    .reader-controls .button { min-height: 45px; }
+    .footer-note {
+      margin: 34px auto 0;
+      color: var(--muted);
+      font-size: .8rem;
+      line-height: 1.6;
+      text-align: center;
+    }
+
+    .toast {
+      position: fixed;
+      z-index: 20;
+      right: 20px;
+      bottom: 20px;
+      max-width: min(390px, calc(100vw - 40px));
+      padding: 13px 17px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: white;
+      box-shadow: 0 12px 36px rgba(60,40,50,.14);
+      color: var(--ink);
+      font-size: .88rem;
+      line-height: 1.45;
+      animation: pop-in .25s ease both;
+    }
+
+    .confetti {
+      position: absolute;
+      z-index: 8;
+      top: 50%;
+      left: 50%;
+      color: var(--card-accent);
+      pointer-events: none;
+      animation: burst 1.4s ease-out forwards;
+    }
+
+    @keyframes drift { 50% { transform: translateY(-12px) rotate(7deg); } }
+    @keyframes pop-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes flap-open {
+      from { transform: rotateX(0); }
+      to { transform: rotateX(180deg); }
+    }
+    @keyframes paper-slide-out {
+      0% { opacity: 0; transform: translateY(62px) rotateX(8deg) scale(.96); }
+      58% { opacity: 1; transform: translateY(-48px) rotateX(-2deg) scale(1.015); }
+      78% { transform: translateY(-10px) rotateX(1deg) scale(1); }
+      100% { opacity: 1; transform: translateY(-18px) rotateX(0) scale(1); }
+    }
+    @keyframes burst {
+      from { opacity: 1; transform: translate(-50%, -50%) rotate(0) scale(.4); }
+      to { opacity: 0; transform: translate(var(--x), var(--y)) rotate(var(--turn)) scale(1.15); }
+    }
+
+    @media (max-width: 850px) {
+      .editor-layout { grid-template-columns: 1fr; gap: 24px; }
+      .intro { padding-top: 6px; }
+      .intro-copy { margin-bottom: 20px; }
+      .preview-wrap { position: static; padding-top: 0; }
+      .scene { min-height: 455px; }
+    }
+
+    @media (max-width: 520px) {
+      .topbar, main { width: min(100% - 28px, 1120px); }
+      .topbar { padding: 17px 0; }
+      .top-note { display: none; }
+      main { margin-top: 7px; }
+      .field-row { grid-template-columns: 1fr; gap: 0; }
+      .scene { min-height: 420px; padding: 18px; border-radius: 24px; }
+      .envelope { min-height: 290px; }
+      .letter { inset: 13px 11px 41px; padding: 21px 17px; }
+      .reader-shell .scene { min-height: 490px; }
+      .reader-shell .envelope { min-height: 330px; }
+      .reader-shell .letter { inset: 8px 12px 47px; padding: 26px 19px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span class="brand-mark" aria-hidden="true">💌</span> Kartu Ucapan</div>
+    <div class="top-note">dibuat dengan sedikit waktu dan banyak rasa</div>
+  </header>
+
+  <main>
+    <section id="editor-view" class="editor-layout">
+      <div class="intro">
+        <p class="eyebrow">Kirim sesuatu yang berarti</p>
+        <h1>Kata-katamu, jadi kenangan.</h1>
+        <p class="intro-copy">Tulis pesanmu, pilih suasananya, tambahkan lagu favorit, lalu kirim satu tautan yang menyimpan semuanya.</p>
+        <div class="editor-card">
+          <h2>Racik kartu ucapanmu</h2>
+          <form id="card-form">
+            <div class="field-row">
+              <div class="field">
+                <label for="to">Untuk siapa?</label>
+                <input id="to" name="to" maxlength="70" placeholder="Nama orang tersayang" autocomplete="off">
+              </div>
+              <div class="field">
+                <label for="from">Dari siapa?</label>
+                <input id="from" name="from" maxlength="70" placeholder="Namamu" autocomplete="off">
+              </div>
+            </div>
+            <div class="field">
+              <label for="title">Judul kartu</label>
+              <input id="title" name="title" maxlength="90" value="Ada pesan kecil untukmu">
+            </div>
+            <div class="field">
+              <label for="message">Isi ucapanmu</label>
+              <textarea id="message" name="message" maxlength="4000" placeholder="Tuliskan semua yang ingin kamu sampaikan..."></textarea>
+            </div>
+            <div class="field">
+              <label for="theme">Suasana kartu</label>
+              <select id="theme" name="theme">
+                <option value="rose">Mawar lembut</option>
+                <option value="lavender">Lavender</option>
+                <option value="sage">Hijau teduh</option>
+                <option value="sunshine">Hangat cerah</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="song-url">Lagu kustom (opsional)</label>
+              <input id="song-url" name="song-url" type="url" inputmode="url" placeholder="https://.../lagu.mp3">
+              <p class="helper">Masukkan tautan langsung ke file audio publik, atau pilih file kecil di bawah.</p>
+            </div>
+            <div class="field">
+              <label for="song-file">Atau sertakan file lagu</label>
+              <input id="song-file" class="file-input" name="song-file" type="file" accept="audio/*">
+              <p class="helper">File disimpan di dalam tautan kartu (maksimal 400 KB), bukan diunggah ke server.</p>
+            </div>
+            <div class="form-actions">
+              <button class="button button-primary" type="submit">💌 Buat tautan ucapan</button>
+              <button class="button button-secondary" id="reset-button" type="button">Mulai ulang</button>
+            </div>
+            <p id="form-status" class="status" role="status" aria-live="polite"></p>
+          </form>
+        </div>
+      </div>
+
+      <div class="preview-wrap">
+        <p class="preview-label">Pratinjau kartumu</p>
+        <div id="preview-scene" class="scene" data-theme="rose">
+          <div class="envelope" id="preview-envelope">
+            <div class="envelope-back"></div>
+            <article class="letter">
+              <p class="letter-kicker">sebuah pesan untukmu</p>
+              <h2 id="preview-title">Ada pesan kecil untukmu</h2>
+              <p id="preview-message" class="letter-message">Tuliskan ucapanmu di formulir. Pesanmu akan muncul di sini.</p>
+              <p id="preview-from" class="letter-from"></p>
+            </article>
+            <div class="envelope-front"></div>
+            <div class="envelope-flap"></div>
+            <div class="seal" aria-hidden="true">♡</div>
+            <button class="button button-primary open-button" id="preview-open" type="button">Buka pratinjau</button>
+          </div>
+        </div>
+        <div class="preview-bottom">
+          <button class="button button-secondary" id="preview-music" type="button">♫ Dengarkan lagu</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="reader-view" class="reader-shell hidden" aria-live="polite">
+      <div class="reader-heading">
+        <p class="eyebrow">Satu pesan khusus</p>
+        <h1 id="reader-heading">Ada yang ingin menyampaikan sesuatu.</h1>
+        <p>Luangkan waktu sebentar, kartu ini dibuat khusus untukmu.</p>
+      </div>
+      <div id="reader-scene" class="scene" data-theme="rose">
+        <div class="envelope" id="reader-envelope">
+          <div class="envelope-back"></div>
+          <article class="letter">
+            <p class="letter-kicker">sebuah pesan untukmu</p>
+            <h2 id="reader-title"></h2>
+            <p id="reader-message" class="letter-message"></p>
+            <p id="reader-from" class="letter-from"></p>
+          </article>
+          <div class="envelope-front"></div>
+          <div class="envelope-flap"></div>
+          <div class="seal" aria-hidden="true">♡</div>
+          <button class="button button-primary open-button" id="reader-open" type="button">Buka suratmu</button>
+        </div>
+      </div>
+      <div class="reader-controls">
+        <button class="button button-secondary" id="reader-music" type="button">♫ Putar lagu</button>
+      </div>
+      <p class="footer-note">Dikirim dengan hangat, diterima dengan senyum. ✦</p>
+    </section>
+  </main>
+
+  <audio id="audio-player" preload="none"></audio>
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      var themes = ["rose", "lavender", "sage", "sunshine"];
+      var maxAudioBytes = 400 * 1024;
+      var form = document.getElementById("card-form");
+      var editorView = document.getElementById("editor-view");
+      var readerView = document.getElementById("reader-view");
+      var audioPlayer = document.getElementById("audio-player");
+      var toast = document.getElementById("toast");
+      var audioData = "";
+      var toastTimer;
+      var readerAutoTimer;
+
+      function showToast(message) {
+        toast.textContent = message;
+        toast.classList.remove("hidden");
+        window.clearTimeout(toastTimer);
+        toastTimer = window.setTimeout(function () { toast.classList.add("hidden"); }, 5200);
+      }
+
+      function encodeCard(card) {
+        var bytes = new TextEncoder().encode(JSON.stringify(card));
+        var binary = "";
+        for (var i = 0; i < bytes.length; i += 1) binary += String.fromCharCode(bytes[i]);
+        return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
+      }
+
+      function decodeCard(encoded) {
+        var base64 = encoded.replace(/-/g, "+").replace(/_/g, "/");
+        while (base64.length % 4) base64 += "=";
+        var binary = atob(base64);
+        var bytes = new Uint8Array(binary.length);
+        for (var i = 0; i < binary.length; i += 1) bytes[i] = binary.charCodeAt(i);
+        return JSON.parse(new TextDecoder().decode(bytes));
+      }
+
+      function setAudio(source) {
+        audioPlayer.pause();
+        audioPlayer.removeAttribute("src");
+        audioPlayer.load();
+        if (source) audioPlayer.src = source;
+      }
+
+      function playAudio() {
+        if (!audioPlayer.src) {
+          showToast("Tambahkan tautan lagu atau file audio untuk mendengarkan musik.");
+          return;
+        }
+        var result = audioPlayer.play();
+        if (result && typeof result.catch === "function") {
+          result.catch(function () { showToast("Lagu tidak dapat diputar. Periksa tautan audio atau coba file MP3 langsung."); });
+        }
+      }
+
+      function fillPreview() {
+        document.getElementById("preview-title").textContent =
+          document.getElementById("title").value.trim() || "Ada pesan kecil untukmu";
+        document.getElementById("preview-message").textContent =
+          document.getElementById("message").value.trim() || "Tuliskan ucapanmu di formulir. Pesanmu akan muncul di sini.";
+        var to = document.getElementById("to").value.trim();
+        var from = document.getElementById("from").value.trim();
+        document.querySelector("#preview-scene .letter-kicker").textContent = to ? "sebuah pesan untuk " + to : "sebuah pesan untukmu";
+        document.getElementById("preview-from").textContent = from ? "Dengan hangat, " + from : "";
+        document.getElementById("preview-scene").dataset.theme = document.getElementById("theme").value;
+      }
+
+      function setOpen(envelope, openButton, isOpen) {
+        envelope.classList.toggle("is-open", isOpen);
+        openButton.textContent = isOpen ? "Tutup surat" : (envelope.id === "reader-envelope" ? "Buka suratmu" : "Buka pratinjau");
+        openButton.setAttribute("aria-expanded", String(isOpen));
+        if (isOpen) makeConfetti(envelope);
+      }
+
+      function makeConfetti(envelope) {
+        var symbols = ["♡", "✦", "✿", "♥", "✧", "❀"];
+        var scene = envelope.closest(".scene");
+        for (var i = 0; i < 13; i += 1) {
+          var piece = document.createElement("span");
+          var angle = (Math.PI * 2 * i) / 13;
+          var distance = 90 + Math.random() * 105;
+          piece.className = "confetti";
+          piece.textContent = symbols[i % symbols.length];
+          piece.setAttribute("aria-hidden", "true");
+          piece.style.setProperty("--x", Math.cos(angle) * distance + "px");
+          piece.style.setProperty("--y", Math.sin(angle) * distance - 55 + "px");
+          piece.style.setProperty("--turn", (Math.random() * 100 - 50) + "deg");
+          piece.addEventListener("animationend", function () { this.remove(); });
+          scene.appendChild(piece);
+        }
+      }
+
+      function validSharedCard(card) {
+        return card && typeof card === "object" &&
+          typeof card.title === "string" && typeof card.message === "string" &&
+          typeof card.to === "string" && typeof card.from === "string" &&
+          themes.indexOf(card.theme) !== -1 &&
+          (typeof card.song === "string" || card.song === "");
+      }
+
+      function showReader(card) {
+        editorView.classList.add("hidden");
+        readerView.classList.remove("hidden");
+        document.getElementById("reader-heading").textContent = card.to ? "Untuk " + card.to + ", dengan kasih." : "Ada yang ingin menyampaikan sesuatu.";
+        document.getElementById("reader-title").textContent = card.title;
+        document.getElementById("reader-message").textContent = card.message;
+        document.getElementById("reader-from").textContent = card.from ? "Dengan hangat, " + card.from : "";
+        document.querySelector("#reader-scene .letter-kicker").textContent = card.to ? "sebuah pesan untuk " + card.to : "sebuah pesan untukmu";
+        document.getElementById("reader-scene").dataset.theme = card.theme;
+        setAudio(card.song);
+        document.title = card.to ? "Untuk " + card.to + " — Kartu Ucapan" : "Kartu Ucapan";
+        readerAutoTimer = window.setTimeout(function () {
+          var envelope = document.getElementById("reader-envelope");
+          var openButton = document.getElementById("reader-open");
+          if (!envelope.classList.contains("is-open")) setOpen(envelope, openButton, true);
+        }, 650);
+      }
+
+      document.querySelectorAll("#to, #from, #title, #message, #theme").forEach(function (field) {
+        field.addEventListener("input", fillPreview);
+        field.addEventListener("change", fillPreview);
+      });
+
+      document.getElementById("song-url").addEventListener("input", function () {
+        if (!document.getElementById("song-file").files.length) setAudio(this.value.trim());
+      });
+
+      document.getElementById("song-file").addEventListener("change", function () {
+        var file = this.files && this.files[0];
+        audioData = "";
+        if (!file) return;
+        if (!file.type || file.type.indexOf("audio/") !== 0) {
+          this.value = "";
+          showToast("Pilih file audio yang didukung browser.");
+          return;
+        }
+        if (file.size > maxAudioBytes) {
+          this.value = "";
+          showToast("File terlalu besar untuk ditaruh di tautan. Gunakan tautan audio publik atau file maksimal 400 KB.");
+          return;
+        }
+        var reader = new FileReader();
+        reader.onload = function () {
+          if (typeof reader.result !== "string") {
+            showToast("File audio tidak berhasil dibaca.");
+            return;
+          }
+          audioData = reader.result;
+          setAudio(audioData);
+          document.getElementById("song-url").value = "";
+        };
+        reader.onerror = function () { showToast("File audio tidak berhasil dibaca."); };
+        reader.readAsDataURL(file);
+      });
+
+      form.addEventListener("submit", function (event) {
+        event.preventDefault();
+        var message = document.getElementById("message").value.trim();
+        if (!message) {
+          document.getElementById("form-status").textContent = "Tulis isi ucapan terlebih dahulu.";
+          document.getElementById("message").focus();
+          return;
+        }
+        var song = audioData || document.getElementById("song-url").value.trim();
+        if (song && !audioData) {
+          try {
+            var parsedSongUrl = new URL(song);
+            if (parsedSongUrl.protocol !== "https:" && parsedSongUrl.protocol !== "http:") throw new Error("Invalid protocol");
+          } catch (error) {
+            document.getElementById("form-status").textContent = "Gunakan tautan audio yang diawali https:// atau http://.";
+            document.getElementById("song-url").focus();
+            return;
+          }
+        }
+        var card = {
+          version: 1,
+          to: document.getElementById("to").value.trim(),
+          from: document.getElementById("from").value.trim(),
+          title: document.getElementById("title").value.trim() || "Ada pesan kecil untukmu",
+          message: message,
+          theme: document.getElementById("theme").value,
+          song: song
+        };
+        var shareUrl = window.location.href.split("#")[0] + "#kartu=" + encodeCard(card);
+        document.getElementById("form-status").textContent = "";
+        showToast("Kartu siap dibagikan. Menyalin tautan...");
+        if (navigator.clipboard && window.isSecureContext) {
+          navigator.clipboard.writeText(shareUrl).then(function () {
+            showToast("Tautan kartu berhasil disalin. Kirimkan ke orang yang kamu tuju!");
+          }).catch(function () {
+            window.prompt("Salin tautan kartu ini:", shareUrl);
+          });
+        } else {
+          window.prompt("Salin tautan kartu ini:", shareUrl);
+        }
+      });
+
+      document.getElementById("reset-button").addEventListener("click", function () {
+        form.reset();
+        audioData = "";
+        setAudio("");
+        document.getElementById("form-status").textContent = "";
+        fillPreview();
+        setOpen(document.getElementById("preview-envelope"), document.getElementById("preview-open"), false);
+      });
+
+      document.getElementById("preview-open").addEventListener("click", function () {
+        var envelope = document.getElementById("preview-envelope");
+        setOpen(envelope, this, !envelope.classList.contains("is-open"));
+      });
+      document.getElementById("reader-open").addEventListener("click", function () {
+        window.clearTimeout(readerAutoTimer);
+        var envelope = document.getElementById("reader-envelope");
+        setOpen(envelope, this, !envelope.classList.contains("is-open"));
+      });
+      document.getElementById("preview-music").addEventListener("click", playAudio);
+      document.getElementById("reader-music").addEventListener("click", playAudio);
+
+      var match = window.location.hash.match(/^#kartu=([A-Za-z0-9_-]+)$/);
+      if (match) {
+        try {
+          var card = decodeCard(match[1]);
+          if (!validSharedCard(card)) throw new Error("Invalid card data");
+          showReader(card);
+        } catch (error) {
+          showToast("Tautan kartu tidak terbaca atau isinya tidak lengkap. Minta penulis mengirim tautan yang benar.");
+          fillPreview();
+        }
+      } else {
+        fillPreview();
+      }
+    }());
+  </script>
+</body>
+</html>
